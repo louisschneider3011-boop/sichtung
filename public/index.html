@@ -15,7 +15,7 @@
 <title>Filmbewerter3000</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0F1115; --surface:#171A21; --surface-2:#1D2129; --line:#262B35;
@@ -3877,7 +3877,7 @@ async function renderDetail(){
       </div>
       <button class="rewatch-btn" onclick="addRewatch(${full.tmdb_id})">Nochmal geschaut</button>
     </div>
-    <button class="btn btn-secondary share-btn" onclick='openShareCard(${esc(JSON.stringify({tmdb_id:full.tmdb_id,title:full.title,poster_path:full.poster_path,backdrop_path:full.backdrop_path,release_date:full.release_date,director:full.director}))}, ${mine.rating}, ${JSON.stringify(mine.note||'')}, ${mine.rewatch_count||0})'>
+    <button class="btn btn-secondary share-btn" onclick='openShareCard(${esc(JSON.stringify({tmdb_id:full.tmdb_id,title:full.title,poster_path:full.poster_path,backdrop_path:full.backdrop_path,release_date:full.release_date,director:full.director}))}, ${mine.rating}, ${esc(JSON.stringify(mine.note||''))}, ${mine.rewatch_count||0})'>
       <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
       Bewertung teilen
     </button>
@@ -4023,24 +4023,37 @@ async function openShareCard(movie, rating, note, rewatchCount){
       <div id="shareHolder" style="min-height:200px;display:flex;align-items:center;justify-content:center;">
         <div class="spinner"></div>
       </div>
-      <button class="btn btn-primary" id="shareGo" style="display:none;">Teilen</button>
+      <button class="btn btn-primary" id="shareGo" style="display:none;">Bild speichern / teilen</button>
+      <label class="btn btn-secondary" style="display:block;text-align:center;cursor:pointer;">Eigenes Kinofoto einsetzen
+        <input type="file" id="sharePhoto" accept="image/*" hidden></label>
       <button class="btn-ghost" style="width:100%;" onclick="closeModal()">Abbrechen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
 
-  try{
-    const blob = await buildShareCard(movie, rating, note, rewatchCount||0);
-    const url = URL.createObjectURL(blob);
-    document.getElementById('shareHolder').innerHTML =
-      `<img class="share-preview" src="${url}" alt="Vorschau">`;
-
-    const btn = document.getElementById('shareGo');
-    btn.style.display = 'block';
-    btn.onclick = ()=> doShare(blob, movie.title, url);
-  }catch(e){
-    document.getElementById('shareHolder').innerHTML =
-      '<div class="empty">Karte konnte nicht erstellt werden.</div>';
-  }
+  const render = async (photo)=>{
+    try{
+      const blob = await buildShareCard(movie, rating, note, rewatchCount||0, photo);
+      const holder = document.getElementById('shareHolder');
+      if(!holder) return; // modal closed meanwhile
+      const url = URL.createObjectURL(blob);
+      holder.innerHTML = `<img class="share-preview" src="${url}" alt="Vorschau">`;
+      const btn = document.getElementById('shareGo');
+      btn.style.display = 'block';
+      btn.onclick = ()=> doShare(blob, movie.title, url);
+    }catch(e){
+      const holder = document.getElementById('shareHolder');
+      if(holder) holder.innerHTML = '<div class="empty">Karte konnte nicht erstellt werden.</div>';
+    }
+  };
+  document.getElementById('sharePhoto').onchange = async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const src = URL.createObjectURL(file);
+    const photo = await loadImg(src);
+    URL.revokeObjectURL(src);
+    if(photo) await render(photo);
+  };
+  await render(null);
 }
 
 async function doShare(blob, title, fallbackUrl, filename){
@@ -4198,154 +4211,184 @@ function topBadges(n){
     .slice(0, n);
 }
 
-async function buildShareCard(movie, rating, note, rewatchCount){
-  const W = 1080, H = 1500;
+async function buildShareCard(movie, rating, note, rewatchCount, photo){
+  const W = 1080, H = 1920;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Make sure the display face is actually available to canvas.
   try{
-    await document.fonts.load('400 100px "Bebas Neue"');
-    await document.fonts.load('700 30px "Inter"');
+    await document.fonts.load('700 72px "Poppins"');
+    await document.fonts.load('500 30px "Poppins"');
   }catch(e){}
-
-  ctx.fillStyle = '#0F1115';
-  ctx.fillRect(0,0,W,H);
 
   const backdrop = movie.backdrop_path
     ? await loadImg('/api/img/w780' + movie.backdrop_path) : null;
   const poster = movie.poster_path
-    ? await loadImg('/api/img/w500' + movie.poster_path) : null;
+    ? await loadImg('/api/img/w780' + movie.poster_path) : null;
+  const accent = accentFrom(poster || backdrop);
+  const F = (w, size) => `${w} ${size}px "Poppins", sans-serif`;
 
-  // Blurred backdrop as atmosphere
-  if(backdrop){
-    ctx.save();
-    ctx.filter = 'blur(28px) saturate(1.2)';
-    const s = Math.max(W/backdrop.width, H/backdrop.height) * 1.15;
-    const bw = backdrop.width*s, bh = backdrop.height*s;
-    ctx.globalAlpha = 0.5;
-    ctx.drawImage(backdrop, (W-bw)/2, (H-bh)/2, bw, bh);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(15,17,21,0.62)';
+  // Background: film colours, heavily blurred, fading into near-black
+  ctx.fillStyle = '#0A0A0E';
+  ctx.fillRect(0,0,W,H);
+  const atmo = backdrop || poster;
+  if(atmo){
+    ctx.globalAlpha = 0.55;
+    drawBlurred(ctx, atmo, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, 'rgba(10,10,14,0.55)');
+    g.addColorStop(0.5, 'rgba(10,10,14,0.72)');
+    g.addColorStop(1, 'rgba(10,10,14,0.95)');
+    ctx.fillStyle = g;
     ctx.fillRect(0,0,W,H);
   }
 
-  // Poster
-  const pw = 400, ph = 600, px = (W-pw)/2, py = 100;
-  if(poster){
-    roundRect(ctx, px, py, pw, ph, 18);
-    ctx.save(); ctx.clip();
-    ctx.drawImage(poster, px, py, pw, ph);
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,0.09)';
-    ctx.lineWidth = 2;
-    roundRect(ctx, px, py, pw, ph, 18); ctx.stroke();
-  }
-
-  // Everything below the poster is laid out top-down with a running
-  // cursor `y`, so rewatch chip / note / badges never collide no
-  // matter how many of them are present for a given rating.
-  let y = py + ph + 66;
-
-  // Title
+  // Header
+  ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#EDEFF2';
-  ctx.font = '400 60px "Bebas Neue", sans-serif';
-  const lines = wrapText(ctx, (movie.title||'').toUpperCase(), W - 140);
-  lines.slice(0,2).forEach((ln,i)=> ctx.fillText(ln, W/2, y + i*62));
-  y += Math.min(lines.length,2)*62 + 12;
+  ctx.font = F(700, 72);
+  spacedText(ctx, 'FRISCH BEWERTET', W/2, 230, 6, '#F5F0E6');
 
-  // Year / director
-  ctx.fillStyle = '#8B93A1';
-  ctx.font = '500 24px Inter, sans-serif';
+  // Title (max two lines)
+  ctx.font = F(700, 44);
+  const lines = wrapText(ctx, (movie.title||'').toUpperCase(), W - 180).slice(0,2);
+  lines.forEach((ln,i)=> spacedText(ctx, ln, W/2, 310 + i*56, 3, accent));
+  let y = 310 + (lines.length-1)*56;
+
+  ctx.font = F(500, 26);
+  ctx.fillStyle = '#A7ADBA';
   const meta = [ (movie.release_date||'').slice(0,4), movie.director ].filter(Boolean).join('  ·  ');
-  if(meta){ ctx.fillText(meta, W/2, y); y += 30; }
+  if(meta){ y += 48; ctx.fillText(meta, W/2, y); }
 
-  y += 90;
-
-  // Score
-  const cy = y;
-  ctx.beginPath();
-  ctx.arc(W/2, cy, 68, 0, Math.PI*2);
-  ctx.fillStyle = '#E8A33D';
-  ctx.fill();
-  ctx.fillStyle = '#221703';
-  ctx.font = '400 80px "Bebas Neue", sans-serif';
-  ctx.fillText(rating.toFixed(1), W/2, cy + 27);
-  y = cy + 68 + 44;
-
-  // Rewatch chip
-  if(rewatchCount > 0){
-    const label = `↻  ${rewatchCount+1}× geschaut`;
-    ctx.font = '700 26px Inter, sans-serif';
-    const tw = ctx.measureText(label).width;
-    const padX = 24, chipH = 46;
-    const chipW = tw + padX*2;
-    const chipX = W/2 - chipW/2;
-    roundRect(ctx, chipX, y, chipW, chipH, chipH/2);
-    ctx.fillStyle = 'rgba(232,163,61,0.14)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(232,163,61,0.55)';
-    ctx.lineWidth = 2;
-    roundRect(ctx, chipX, y, chipW, chipH, chipH/2); ctx.stroke();
-    ctx.fillStyle = '#E8A33D';
-    ctx.fillText(label, W/2, y + chipH/2 + 9);
-    y += chipH + 34;
+  // Picture card: own cinema photo, otherwise the poster
+  const cx = 35, cw = W - 70, cTop = y + 186;
+  const cBottom = note ? 1600 : 1680, ch = cBottom - cTop;
+  const main = photo || poster || backdrop;
+  ctx.save();
+  roundRect(ctx, cx, cTop, cw, ch, 36); ctx.clip();
+  ctx.fillStyle = '#15171D';
+  ctx.fillRect(cx, cTop, cw, ch);
+  if(main){
+    const behind = photo || backdrop || poster;
+    drawBlurred(ctx, behind, cx, cTop, cw, ch);
+    ctx.fillStyle = 'rgba(10,10,14,0.55)';
+    ctx.fillRect(cx, cTop, cw, ch);
+    const s = Math.min(cw/main.width, ch/main.height);
+    const mw = main.width*s, mh = main.height*s;
+    ctx.drawImage(main, cx + (cw-mw)/2, cTop + (ch-mh)/2, mw, mh);
   }
-
-  // Note
-  if(note){
-    ctx.fillStyle = '#C5CAD3';
-    ctx.font = 'italic 500 28px Inter, sans-serif';
-    const nl = wrapText(ctx, '„' + note + '"', W - 200);
-    nl.slice(0,2).forEach((ln,i)=> ctx.fillText(ln, W/2, y + i*38));
-    y += Math.min(nl.length,2)*38 + 24;
-  }
-
-  // Top achievement badges
-  const badges = topBadges(4);
-  if(badges.length){
-    y += 16;
-    ctx.fillStyle = '#8B93A1';
-    ctx.font = '700 20px Inter, sans-serif';
-    ctx.fillText('TOP ABZEICHEN', W/2, y);
-    y += 40;
-
-    const bSize = 76, bGap = 18;
-    const totalW = badges.length*bSize + (badges.length-1)*bGap;
-    let bx = W/2 - totalW/2 + bSize/2;
-    badges.forEach(b=>{
-      ctx.beginPath();
-      ctx.arc(bx, y + bSize/2, bSize/2, 0, Math.PI*2);
-      ctx.fillStyle = '#1D2129';
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = b.tierColor;
-      ctx.stroke();
-      ctx.font = '36px sans-serif';
-      ctx.fillStyle = '#EDEFF2';
-      ctx.fillText(b.icon, bx, y + bSize/2 + 13);
-      bx += bSize + bGap;
-    });
-    y += bSize + 26;
-  }
-
-  // Footer, pinned right after whatever content came before it
-  y += 20;
-  ctx.strokeStyle = 'rgba(232,163,61,0.55)';
+  ctx.restore();
+  ctx.strokeStyle = accent;
   ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(W/2 - 60, y); ctx.lineTo(W/2 + 60, y);
-  ctx.stroke();
+  roundRect(ctx, cx, cTop, cw, ch, 36); ctx.stroke();
 
+  // Score pill between title and picture, so it never covers the poster
+  const bw = 330, bh = 122, bx = (W - bw)/2, by = y + 36;
+  roundRect(ctx, bx, by, bw, bh, bh/2);
+  ctx.fillStyle = 'rgba(10,10,14,0.93)';
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  drawStar(ctx, bx + 70, by + bh/2, 40, accent);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = F(700, 68);
+  ctx.fillStyle = '#F5F0E6';
+  const score = rating.toFixed(1).replace('.', ',');
+  ctx.fillText(score, bx + 128, by + bh/2 + 4);
+  const sw = ctx.measureText(score).width;
+  ctx.font = F(500, 30);
+  ctx.fillStyle = '#A7ADBA';
+  ctx.fillText('/10', bx + 136 + sw, by + bh/2 + 12);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+
+  // Note, rewatch and signature
+  y = cBottom + 58;
+  if(note){
+    ctx.fillStyle = '#E4E6EB';
+    ctx.font = F(500, 32);
+    const all = wrapText(ctx, '„' + note + '“', W - 160);
+    const nl = all.slice(0,2);
+    if(all.length > 2) nl[1] = nl[1].replace(/.{2}$/, '') + ' …“';
+    nl.forEach((ln,i)=> ctx.fillText(ln, W/2, y + i*46));
+    y += nl.length*46 + 8;
+  }
+  ctx.font = F(500, 24);
   ctx.fillStyle = '#8B93A1';
-  ctx.font = '700 24px Inter, sans-serif';
-  ctx.fillText((me?me.name:'') + '  ·  FILMBEWERTER3000', W/2, y + 46);
+  const foot = [ me ? me.name : '', rewatchCount > 0 ? `${rewatchCount+1}× geschaut` : '', 'FILMBEWERTER3000' ]
+    .filter(Boolean).join('  ·  ');
+  ctx.fillText(foot, W/2, Math.max(y, 1740));
 
   return new Promise((resolve, reject)=>{
     canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
   });
+}
+
+// iOS Safari has no ctx.filter, so blur by scaling down in two steps and back up.
+function drawBlurred(ctx, img, x, y, w, h){
+  const make = (cw, chh) => { const c = document.createElement('canvas'); c.width = cw; c.height = chh; return c; };
+  const sw = 48, sh = Math.max(1, Math.round(sw*h/w));
+  const small = make(sw, sh), sctx = small.getContext('2d');
+  const s = Math.max(sw/img.width, sh/img.height);
+  sctx.drawImage(img, (sw-img.width*s)/2, (sh-img.height*s)/2, img.width*s, img.height*s);
+  const tiny = make(12, Math.max(1, Math.round(12*h/w)));
+  tiny.getContext('2d').drawImage(small, 0, 0, tiny.width, tiny.height);
+  const mid = make(sw*4, sh*4), mctx = mid.getContext('2d');
+  mctx.imageSmoothingQuality = 'high';
+  mctx.drawImage(tiny, 0, 0, mid.width, mid.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(mid, x, y, w, h);
+}
+
+// Accent colour taken from the poster, lifted so it stays readable on black.
+function accentFrom(img){
+  const fallback = '#E8B446';
+  if(!img) return fallback;
+  const c = document.createElement('canvas'); c.width = c.height = 40;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, 40, 40);
+  const d = x.getImageData(0,0,40,40).data;
+  const bins = Array.from({length:12}, ()=>({w:0, x:0, y:0}));
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i]/255, g=d[i+1]/255, b=d[i+2]/255;
+    const max=Math.max(r,g,b), min=Math.min(r,g,b), delta=max-min;
+    if(delta < 0.18 || max < 0.25) continue;
+    let h = max===r ? (g-b)/delta : max===g ? (b-r)/delta+2 : (r-g)/delta+4;
+    h = (h*60+360)%360;
+    const bin = bins[Math.floor(h/30)], w = delta*max;
+    bin.w += w; bin.x += Math.cos(h*Math.PI/180)*w; bin.y += Math.sin(h*Math.PI/180)*w;
+  }
+  const best = bins.reduce((a,b)=> b.w > a.w ? b : a);
+  if(best.w < 8) return fallback;
+  const hue = Math.round((Math.atan2(best.y,best.x)*180/Math.PI+360)%360);
+  return `hsl(${hue}, 80%, 64%)`;
+}
+
+function spacedText(ctx, text, cx, y, gap, color){
+  const chars = Array.from(text);
+  const width = chars.reduce((t,c)=> t + ctx.measureText(c).width, 0) + gap*(chars.length-1);
+  const scale = Math.min(1, 1000/width);
+  ctx.save();
+  ctx.translate(cx, y); ctx.scale(scale, scale);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = color;
+  let x = -width/2;
+  chars.forEach(c=>{ ctx.fillText(c, x, 0); x += ctx.measureText(c).width + gap; });
+  ctx.restore();
+}
+
+function drawStar(ctx, cx, cy, r, color){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const rad = i%2 ? r*0.45 : r, a = i*Math.PI/5;
+    ctx.lineTo(cx + rad*Math.sin(a), cy - rad*Math.cos(a));
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
 }
 
 function roundRect(ctx, x, y, w, h, r){
