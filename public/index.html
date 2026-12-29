@@ -15,7 +15,7 @@
 <title>Filmbewerter3000</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0F1115; --surface:#171A21; --surface-2:#1D2129; --line:#262B35;
@@ -4212,14 +4212,14 @@ function topBadges(n){
 }
 
 async function buildShareCard(movie, rating, note, rewatchCount, photo){
-  const W = 1080, H = 1920;
+  const W = 1080, H = 1920, PAD = 56, SLANT = 76;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
   try{
-    await document.fonts.load('700 72px "Poppins"');
-    await document.fonts.load('500 30px "Poppins"');
+    await document.fonts.load('400 100px "Anton"');
+    await document.fonts.load('500 30px "Inter"');
   }catch(e){}
 
   const backdrop = movie.backdrop_path
@@ -4227,105 +4227,160 @@ async function buildShareCard(movie, rating, note, rewatchCount, photo){
   const poster = movie.poster_path
     ? await loadImg('/api/img/w780' + movie.poster_path) : null;
   const accent = accentFrom(poster || backdrop);
-  const F = (w, size) => `${w} ${size}px "Poppins", sans-serif`;
-
-  // Background: film colours, heavily blurred, fading into near-black
-  ctx.fillStyle = '#0A0A0E';
-  ctx.fillRect(0,0,W,H);
-  const atmo = backdrop || poster;
-  if(atmo){
-    ctx.globalAlpha = 0.55;
-    drawBlurred(ctx, atmo, 0, 0, W, H);
-    ctx.globalAlpha = 1;
-    const g = ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0, 'rgba(10,10,14,0.55)');
-    g.addColorStop(0.5, 'rgba(10,10,14,0.72)');
-    g.addColorStop(1, 'rgba(10,10,14,0.95)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0,0,W,H);
-  }
-
-  // Header
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'center';
-  ctx.font = F(700, 72);
-  spacedText(ctx, 'FRISCH BEWERTET', W/2, 230, 6, '#F5F0E6');
-
-  // Title (max two lines)
-  ctx.font = F(700, 44);
-  const lines = wrapText(ctx, (movie.title||'').toUpperCase(), W - 180).slice(0,2);
-  lines.forEach((ln,i)=> spacedText(ctx, ln, W/2, 310 + i*56, 3, accent));
-  let y = 310 + (lines.length-1)*56;
-
-  ctx.font = F(500, 26);
-  ctx.fillStyle = '#A7ADBA';
-  const meta = [ (movie.release_date||'').slice(0,4), movie.director ].filter(Boolean).join('  ·  ');
-  if(meta){ y += 48; ctx.fillText(meta, W/2, y); }
-
-  // Picture card: own cinema photo, otherwise the poster
-  const cx = 35, cw = W - 70, cTop = y + 186;
-  const cBottom = note ? 1600 : 1680, ch = cBottom - cTop;
   const main = photo || poster || backdrop;
+  const anton = size => `400 ${size}px "Anton", "Bebas Neue", sans-serif`;
+
+  // Text first: its height decides where the diagonal cut sits.
+  const score = rating >= 10 ? '10' : rating.toFixed(1).replace('.', ',');
+  ctx.font = anton(310);
+  const scoreW = ctx.measureText(score).width;
+  const title = splitTitle(movie.title);
+  const titleW = W - PAD*2 - scoreW - 44;
+  const head = fitLines(ctx, title.head, titleW, 104, 48, 3, anton);
+  const sub = title.sub ? fitLines(ctx, title.sub, titleW, 58, 34, 2, anton) : null;
+  ctx.font = 'italic 500 32px Inter, sans-serif';
+  let noteLines = note ? wrapText(ctx, '„' + note + '“', W - PAD*2) : [];
+  if(noteLines.length > 2){
+    noteLines = noteLines.slice(0,2);
+    while(noteLines[1] && ctx.measureText(noteLines[1] + ' …“').width > W - PAD*2)
+      noteLines[1] = noteLines[1].replace(/\s*\S+$/, '');
+    noteLines[1] += ' …“';
+  }
+  const headH = head.lines.length*head.size*1.16;
+  const subH = sub ? sub.lines.length*sub.size*1.22 + 6 : 0;
+  const blockH = Math.max(300, 74 + headH + subH + 44);
+  const noteH = noteLines.length ? noteLines.length*44 + 26 : 0;
+  const footY = 1800;
+  const blockTop = footY - 58 - noteH - blockH;
+  const cutL = blockTop - 14, cutR = cutL - SLANT;
+
+  // Lower panel: the film's own colours, very dark
+  ctx.fillStyle = '#07070B';
+  ctx.fillRect(0,0,W,H);
+  const atmo = backdrop || poster || photo;
+  if(atmo){
+    ctx.globalAlpha = 0.5;
+    drawBlurred(ctx, atmo, 0, cutR, W, H - cutR);
+    ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(0, cutR, 0, H);
+    g.addColorStop(0, 'rgba(7,7,11,0.5)');
+    g.addColorStop(0.5, 'rgba(7,7,11,0.82)');
+    g.addColorStop(1, 'rgba(7,7,11,0.96)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, cutR, W, H - cutR);
+  }
+
+  // Picture, full bleed down to the cut
   ctx.save();
-  roundRect(ctx, cx, cTop, cw, ch, 36); ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,cutR); ctx.lineTo(0,cutL);
+  ctx.closePath(); ctx.clip();
   ctx.fillStyle = '#15171D';
-  ctx.fillRect(cx, cTop, cw, ch);
+  ctx.fillRect(0,0,W,cutL);
   if(main){
-    const behind = photo || backdrop || poster;
-    drawBlurred(ctx, behind, cx, cTop, cw, ch);
-    ctx.fillStyle = 'rgba(10,10,14,0.55)';
-    ctx.fillRect(cx, cTop, cw, ch);
-    const s = Math.min(cw/main.width, ch/main.height);
+    const cover = Math.max(W/main.width, cutL/main.height);
+    const contain = Math.min(W/main.width, cutL/main.height);
+    // Own photos fill the area unless that would crop away too much of the
+    // motif (mostly landscape shots); then zoom in a little and blur the rest.
+    const limit = main.width/main.height > W/cutL ? 1.4 : 1.8;
+    const s = !photo || cover <= contain*limit ? cover : contain*1.3;
     const mw = main.width*s, mh = main.height*s;
-    ctx.drawImage(main, cx + (cw-mw)/2, cTop + (ch-mh)/2, mw, mh);
+    if(mh < cutL - 1 || mw < W - 1){
+      drawBlurred(ctx, main, 0, 0, W, cutL);
+      ctx.fillStyle = 'rgba(7,7,11,0.5)';
+      ctx.fillRect(0,0,W,cutL);
+    }
+    // Posters keep their top edge, own photos are centred.
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(main, (W-mw)/2, photo ? (cutL-mh)/2 : 0, mw, mh);
   }
+  const shade = ctx.createLinearGradient(0, cutL-320, 0, cutL);
+  shade.addColorStop(0, 'rgba(7,7,11,0)');
+  shade.addColorStop(1, 'rgba(7,7,11,0.6)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, cutL-320, W, 320);
   ctx.restore();
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 3;
-  roundRect(ctx, cx, cTop, cw, ch, 36); ctx.stroke();
 
-  // Score pill between title and picture, so it never covers the poster
-  const bw = 330, bh = 122, bx = (W - bw)/2, by = y + 36;
-  roundRect(ctx, bx, by, bw, bh, bh/2);
-  ctx.fillStyle = 'rgba(10,10,14,0.93)';
-  ctx.fill();
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 6;
-  ctx.stroke();
-  drawStar(ctx, bx + 70, by + bh/2, 40, accent);
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.font = F(700, 68);
-  ctx.fillStyle = '#F5F0E6';
-  const score = rating.toFixed(1).replace('.', ',');
-  ctx.fillText(score, bx + 128, by + bh/2 + 4);
-  const sw = ctx.measureText(score).width;
-  ctx.font = F(500, 30);
-  ctx.fillStyle = '#A7ADBA';
-  ctx.fillText('/10', bx + 136 + sw, by + bh/2 + 12);
-  ctx.textAlign = 'center';
+  // Glowing cut line
+  ctx.save();
+  ctx.strokeStyle = accent; ctx.lineWidth = 7;
+  ctx.shadowColor = accent; ctx.shadowBlur = 30;
+  ctx.beginPath(); ctx.moveTo(-20, cutL+1.4); ctx.lineTo(W+20, cutR-1.4);
+  ctx.stroke(); ctx.stroke();
+  ctx.restore();
+
+  // Score: big, white, glowing in the film's colour
   ctx.textBaseline = 'alphabetic';
+  const baseY = blockTop + blockH - 44;
+  ctx.save();
+  ctx.font = anton(310);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 70; ctx.fillText(score, W-PAD, baseY);
+  ctx.shadowBlur = 18; ctx.fillText(score, W-PAD, baseY);
+  ctx.restore();
 
-  // Note, rewatch and signature
-  y = cBottom + 58;
-  if(note){
-    ctx.fillStyle = '#E4E6EB';
-    ctx.font = F(500, 32);
-    const all = wrapText(ctx, '„' + note + '“', W - 160);
-    const nl = all.slice(0,2);
-    if(all.length > 2) nl[1] = nl[1].replace(/.{2}$/, '') + ' …“';
-    nl.forEach((ln,i)=> ctx.fillText(ln, W/2, y + i*46));
-    y += nl.length*46 + 8;
+  // Tag, title and subtitle, bottom-aligned with the score
+  ctx.textAlign = 'left';
+  let y = baseY - subH - headH;
+  ctx.font = anton(32);
+  const tag = 'FRISCH BEWERTET', tagW = ctx.measureText(tag).width + 32;
+  ctx.fillStyle = accent;
+  ctx.fillRect(PAD, y - 62, tagW, 50);
+  ctx.fillStyle = '#08080C';
+  ctx.fillText(tag, PAD + 16, y - 24);
+
+  ctx.font = anton(head.size);
+  ctx.fillStyle = '#fff';
+  head.lines.forEach((ln,i)=> ctx.fillText(ln, PAD, y + (i+1)*head.size*1.16));
+  y += headH;
+  if(sub){
+    ctx.font = anton(sub.size);
+    ctx.fillStyle = accent;
+    sub.lines.forEach((ln,i)=> ctx.fillText(ln, PAD, y + 6 + (i+1)*sub.size*1.22));
   }
-  ctx.font = F(500, 24);
-  ctx.fillStyle = '#8B93A1';
-  const foot = [ me ? me.name : '', rewatchCount > 0 ? `${rewatchCount+1}× geschaut` : '', 'FILMBEWERTER3000' ]
+
+  if(noteLines.length){
+    ctx.font = 'italic 500 32px Inter, sans-serif';
+    ctx.fillStyle = '#E4E6EB';
+    noteLines.forEach((ln,i)=> ctx.fillText(ln, PAD, baseY + 80 + i*44));
+  }
+
+  // Footer
+  ctx.font = '500 25px Inter, sans-serif';
+  ctx.fillStyle = '#A7ADBA';
+  const left = [ me ? me.name : '', rewatchCount > 0 ? `${rewatchCount+1}× geschaut` : '' ]
     .filter(Boolean).join('  ·  ');
-  ctx.fillText(foot, W/2, Math.max(y, 1740));
+  ctx.fillText(left, PAD, footY);
+  ctx.textAlign = 'right';
+  ctx.fillText('FILMBEWERTER3000', W-PAD, footY);
 
   return new Promise((resolve, reject)=>{
     canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
   });
+}
+
+// "Avengers: Doomsday" / "Der Astronaut – Project Hail Mary" → main title + subtitle
+function splitTitle(title){
+  const t = String(title||'').toUpperCase();
+  const m = t.match(/^(.{2,}?)(?::\s+|\s+[–—-]\s+)(.{2,})$/);
+  return m ? { head:m[1], sub:m[2] } : { head:t, sub:'' };
+}
+
+// Largest font size at which the text fits the width in at most maxLines lines.
+function fitLines(ctx, text, maxWidth, size, minSize, maxLines, font){
+  for(let s = size; ; s -= 2){
+    ctx.font = font(s);
+    const lines = wrapText(ctx, text, maxWidth);
+    const fits = lines.length <= maxLines && lines.every(l=> ctx.measureText(l).width <= maxWidth);
+    if(fits) return { size:s, lines };
+    if(s <= minSize){
+      const cut = lines.slice(0, maxLines);
+      if(lines.length > maxLines) cut[maxLines-1] += ' …';
+      return { size:s, lines:cut };
+    }
+  }
 }
 
 // iOS Safari has no ctx.filter, so blur by scaling down in two steps and back up.
@@ -4365,30 +4420,6 @@ function accentFrom(img){
   if(best.w < 8) return fallback;
   const hue = Math.round((Math.atan2(best.y,best.x)*180/Math.PI+360)%360);
   return `hsl(${hue}, 80%, 64%)`;
-}
-
-function spacedText(ctx, text, cx, y, gap, color){
-  const chars = Array.from(text);
-  const width = chars.reduce((t,c)=> t + ctx.measureText(c).width, 0) + gap*(chars.length-1);
-  const scale = Math.min(1, 1000/width);
-  ctx.save();
-  ctx.translate(cx, y); ctx.scale(scale, scale);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = color;
-  let x = -width/2;
-  chars.forEach(c=>{ ctx.fillText(c, x, 0); x += ctx.measureText(c).width + gap; });
-  ctx.restore();
-}
-
-function drawStar(ctx, cx, cy, r, color){
-  ctx.beginPath();
-  for(let i=0;i<10;i++){
-    const rad = i%2 ? r*0.45 : r, a = i*Math.PI/5;
-    ctx.lineTo(cx + rad*Math.sin(a), cy - rad*Math.cos(a));
-  }
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
 }
 
 function roundRect(ctx, x, y, w, h, r){
