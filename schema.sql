@@ -35,3 +35,26 @@ CREATE TABLE IF NOT EXISTS ratings (
 
 CREATE INDEX IF NOT EXISTS idx_ratings_movie ON ratings(movie_tmdb_id);
 CREATE INDEX IF NOT EXISTS idx_ratings_user ON ratings(user_id);
+
+-- Kinomodus (created on first use by functions/api/kino)
+CREATE TABLE IF NOT EXISTS kino_live (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  host_id TEXT NOT NULL REFERENCES users(id),
+  movie TEXT NOT NULL,
+  phase TEXT NOT NULL DEFAULT 'einlass',
+  phase_at INTEGER NOT NULL,
+  film_starts INTEGER NOT NULL DEFAULT 0,
+  film_ms INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  ended_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS kino_guests (
+  session_id INTEGER NOT NULL REFERENCES kino_live(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
+  joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+  rating REAL,
+  note TEXT,
+  scores TEXT,
+  PRIMARY KEY (session_id, user_id)
+);

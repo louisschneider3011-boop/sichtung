@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Leinwand">
+<meta name="robots" content="noindex">
+<title>Leinwand · Cine Louis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* One unit = 1 % of a 16:9 picture, whatever device feeds the projector. */
+  :root{--u:min(1vw,1.7778vh);--c:#E8B446;--ink:#F5F2EA;--mut:#9BA1AF;}
+  *{box-sizing:border-box;margin:0;}
+  html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font-family:'Inter',system-ui,sans-serif;cursor:none;-webkit-user-select:none;user-select:none;}
+  #stage,#sky,#back{position:fixed;inset:0;}
+  #sky{width:100%;height:100%;transition:opacity 2s;}
+  #back{background:center/cover;opacity:0;transition:opacity 1.6s;filter:brightness(.42) saturate(1.1);}
+  #back::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0),rgba(0,0,0,.86) 78%);}
+  #stage{display:flex;align-items:center;justify-content:center;transition:opacity .5s;}
+  .an{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;line-height:1.12;}
+  .glow{color:#fff;text-shadow:0 0 calc(var(--u)*3.4) var(--c),0 0 calc(var(--u)*.7) var(--c);}
+
+  .idle{text-align:center;} .idle .an{font-size:calc(var(--u)*17);letter-spacing:calc(var(--u)*.3);}
+  .idle p{font-size:calc(var(--u)*1.7);color:var(--mut);margin-top:calc(var(--u)*1);}
+
+  .foyer{width:calc(var(--u)*90);height:calc(var(--u)*46);display:grid;grid-template-columns:calc(var(--u)*27) 1fr;gap:calc(var(--u)*4.5);}
+  .foyer .poster{height:calc(var(--u)*40.5);border-radius:calc(var(--u)*.8);background:#15171d center/cover;box-shadow:0 0 calc(var(--u)*6) rgba(0,0,0,.8);align-self:center;}
+  .foyer .right{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:calc(var(--u)*2.6);}
+  .foyer .ti{color:#fff;overflow-wrap:break-word;}
+  .foyer .me{font-size:calc(var(--u)*1.7);color:var(--mut);margin-top:calc(var(--u)*.8);}
+  .foyer .in{display:flex;gap:calc(var(--u)*2.4);align-items:center;border-top:calc(var(--u)*.28) solid var(--c);padding-top:calc(var(--u)*2.4);}
+  .qr{background:#fff;border-radius:calc(var(--u)*.7);width:calc(var(--u)*13);height:calc(var(--u)*13);flex-shrink:0;} .qr svg{display:block;width:100%;height:100%;}
+  .in .an{font-size:calc(var(--u)*3);} .in p{font-size:calc(var(--u)*1.45);color:var(--mut);margin-top:calc(var(--u)*.4);line-height:1.4;}
+  .faces{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.5);min-height:calc(var(--u)*8);}
+  .face{text-align:center;width:calc(var(--u)*7);animation:pop .55s cubic-bezier(.2,1.5,.4,1);}
+  .av{width:calc(var(--u)*5.4);height:calc(var(--u)*5.4);border-radius:50%;margin:0 auto calc(var(--u)*.6);background:#555 center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--u)*2.2);color:#0a0a0e;}
+  .face span{display:block;font-size:calc(var(--u)*1.15);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  @keyframes pop{from{transform:scale(0);}to{transform:scale(1);}}
+
+  .count{position:relative;width:calc(var(--u)*42);height:calc(var(--u)*42);display:flex;align-items:center;justify-content:center;}
+  .count svg{position:absolute;inset:0;transform:rotate(-90deg);} .count circle{fill:none;stroke-width:1.2;}
+  .count .n{font-size:calc(var(--u)*25);animation:hit .9s ease-out;}
+  @keyframes hit{from{transform:scale(1.35);opacity:.2;}30%{opacity:1;}to{transform:scale(1);}}
+  .center{text-align:center;} .center .an{font-size:calc(var(--u)*13);} .center p{font-size:calc(var(--u)*2);color:var(--mut);margin-top:calc(var(--u)*1);}
+  .trailer{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;}
+
+  .jury{width:calc(var(--u)*92);text-align:center;}
+  .jury h1{font-size:calc(var(--u)*9);} .jury .film{font-size:calc(var(--u)*2.1);color:var(--mut);margin:calc(var(--u)*.4) 0 calc(var(--u)*3.6);}
+  .seats{display:flex;justify-content:center;gap:calc(var(--u)*1.6);flex-wrap:wrap;}
+  .seat{width:calc(var(--u)*13);background:rgba(20,22,30,.82);border-bottom:calc(var(--u)*.35) solid #3a3e4b;padding:calc(var(--u)*1.7) calc(var(--u)*.8) calc(var(--u)*1.1);transition:border-color .4s,opacity .4s,transform .4s;}
+  .seat .nm{font-size:calc(var(--u)*1.35);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .seat .st{font-size:calc(var(--u)*1.2);color:var(--mut);margin-top:calc(var(--u)*.5);} .seat.done{border-color:var(--c);} .seat.done .st{color:var(--c);font-weight:700;}
+  .seat .an{font-size:calc(var(--u)*7.4);line-height:1.25;color:#4b5060;} .seat.open{border-color:var(--c);} .seat.open .an{color:#fff;animation:slam .5s cubic-bezier(.2,1.3,.4,1);}
+  @keyframes slam{from{transform:scale(2.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .jury.small .seats{zoom:.78;} .jury.many .seat{width:calc(var(--u)*10);}
+  .final{height:calc(var(--u)*30);margin-bottom:calc(var(--u)*2);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*4);text-align:left;}
+  .final .big{font-size:calc(var(--u)*23);line-height:1;} .final .tx{max-width:calc(var(--u)*38);animation:fade 1s;} .final .tx .an{font-size:calc(var(--u)*4.6);} .final .tx p{font-size:calc(var(--u)*1.9);color:var(--mut);margin-top:calc(var(--u)*.6);}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+  #gate{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:9;cursor:auto;text-align:center;padding:24px;}
+  #gate h1{font-size:min(15vw,120px);} #gate p{color:var(--mut);font-size:18px;line-height:1.5;max-width:460px;}
+  #gate button{background:var(--c);color:#14100a;border:0;border-radius:12px;font:700 20px 'Inter',sans-serif;padding:20px 38px;cursor:pointer;}
+  #net{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);font-size:14px;color:var(--mut);display:none;}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div id="back"></div><div id="stage"></div>
+<div id="net">Keine Verbindung, ich versuche es weiter …</div>
+<div id="gate">
+  <h1 class="an">Cine Louis</h1>
+  <p>Diese Seite gehört auf die Leinwand. Einmal starten, danach steuerst du alles vom Handy.</p>
+  <button id="go">Leinwand starten</button>
+</div>
+
+<script>
+const QR = `<svg viewBox="-3 -3 35 35" shape-rendering="crispEdges"><path d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h2v1h-2zM17 0h2v1h-2zM20 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h2v1h-2zM16 1h2v1h-2zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h5v1h-5zM15 2h3v1h-3zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM14 3h3v1h-3zM18 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM12 4h3v1h-3zM16 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h5v1h-5zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h6v1h-6zM13 8h3v1h-3zM17 8h1v1h-1zM19 8h7v1h-7zM28 8h1v1h-1zM0 9h1v1h-1zM2 9h4v1h-4zM7 9h2v1h-2zM10 9h1v1h-1zM18 9h1v1h-1zM21 9h8v1h-8zM0 10h4v1h-4zM5 10h2v1h-2zM9 10h1v1h-1zM11 10h1v1h-1zM13 10h3v1h-3zM17 10h2v1h-2zM20 10h1v1h-1zM22 10h2v1h-2zM28 10h1v1h-1zM3 11h1v1h-1zM8 11h2v1h-2zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h11v1h-11zM27 11h2v1h-2zM0 12h1v1h-1zM2 12h1v1h-1zM6 12h2v1h-2zM9 12h1v1h-1zM13 12h1v1h-1zM16 12h2v1h-2zM19 12h3v1h-3zM27 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h3v1h-3zM13 13h3v1h-3zM21 13h8v1h-8zM0 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM10 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h2v1h-2zM12 15h1v1h-1zM14 15h2v1h-2zM17 15h1v1h-1zM22 15h2v1h-2zM27 15h2v1h-2zM0 16h2v1h-2zM4 16h1v1h-1zM6 16h4v1h-4zM13 16h9v1h-9zM27 16h1v1h-1zM0 17h1v1h-1zM2 17h3v1h-3zM8 17h1v1h-1zM10 17h3v1h-3zM15 17h1v1h-1zM17 17h2v1h-2zM22 17h4v1h-4zM27 17h2v1h-2zM2 18h1v1h-1zM5 18h2v1h-2zM8 18h8v1h-8zM18 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM5 19h1v1h-1zM7 19h2v1h-2zM10 19h4v1h-4zM17 19h2v1h-2zM21 19h1v1h-1zM23 19h2v1h-2zM27 19h2v1h-2zM0 20h2v1h-2zM3 20h2v1h-2zM6 20h4v1h-4zM11 20h3v1h-3zM15 20h1v1h-1zM17 20h9v1h-9zM28 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h6v1h-6zM20 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM0 22h7v1h-7zM8 22h2v1h-2zM12 22h1v1h-1zM15 22h2v1h-2zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h4v1h-4zM14 23h1v1h-1zM17 23h4v1h-4zM24 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h2v1h-2zM12 24h4v1h-4zM17 24h1v1h-1zM19 24h7v1h-7zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM10 25h2v1h-2zM13 25h1v1h-1zM15 25h5v1h-5zM21 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM12 26h2v1h-2zM15 26h1v1h-1zM19 26h3v1h-3zM25 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM13 27h6v1h-6zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h2v1h-2zM27 27h2v1h-2zM0 28h7v1h-7zM8 28h3v1h-3zM12 28h1v1h-1zM14 28h2v1h-2zM17 28h1v1h-1zM19 28h4v1h-4zM24 28h1v1h-1zM27 28h1v1h-1z"/></svg>`;
+const IMG = 'https://image.tmdb.org/t/p/';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const COUNT = 10;            // seconds of countdown before the film
+const STEP = 2700, LEAD = 3200, HOLD = 2600; // reveal rhythm in ms
+
+let live = null, clockGap = 0, users = {}, shown = '', started = false, timers = [];
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; };
+const fmt = r => r >= 10 ? '10' : Number(r).toFixed(1).replace('.', ',');
+const now = () => Date.now() + clockGap;
+
+/* ---------- sound: made on the spot, no files ---------- */
+let ac = null;
+function tone(freq, to, len, vol, type){
+  if(!ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .05);
+}
+function noise(len, vol, rising){
+  if(!ac) return;
+  const t = ac.currentTime, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0);
+  for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = 'lowpass';
+  f.frequency.setValueAtTime(rising ? 120 : 900, t); f.frequency.exponentialRampToValueAtTime(rising ? 5200 : 60, t + len);
+  g.gain.setValueAtTime(rising ? 0.0001 : vol, t); g.gain.exponentialRampToValueAtTime(rising ? vol : 0.0001, t + len);
+  s.connect(f).connect(g).connect(ac.destination); s.start(t);
+}
+const beat = last => { tone(last ? 90 : 70, 38, .5, .5); tone(last ? 990 : 660, last ? 985 : 655, .12, .07); };
+const boom = () => { tone(110, 30, 1.5, .85); noise(.7, .3); };
+const riser = s => noise(s, .22, true);
+const chord = () => { [55, 110, 164.8, 220, 277.2, 329.6].forEach((f, i) => tone(f, f, 4.5, i < 2 ? .3 : .1, i < 2 ? 'sine' : 'triangle')); boom(); };
+
+/* ---------- stars ---------- */
+const sky = $('sky'), cx = sky.getContext('2d'); let stars = [], skyOn = true;
+function sizeSky(){ sky.width = innerWidth; sky.height = innerHeight;
+  stars = Array.from({ length:260 }, () => ({ x:Math.random() - .5, y:Math.random() - .5, z:Math.random() * .95 + .05 })); }
+addEventListener('resize', sizeSky); sizeSky();
+let lastT = 0;
+(function fly(t){
+  requestAnimationFrame(fly);
+  if(!skyOn || t - lastT < 30) return;
+  const dt = Math.min(80, t - lastT); lastT = t;
+  cx.clearRect(0, 0, sky.width, sky.height);
+  for(const s of stars){
+    s.z -= dt * .000035; if(s.z < .05){ s.z = 1; s.x = Math.random() - .5; s.y = Math.random() - .5; }
+    const x = sky.width * (.5 + s.x / s.z), y = sky.height * (.5 + s.y / s.z), r = (1.1 - s.z) * sky.width / 760;
+    cx.globalAlpha = Math.min(1, (1 - s.z) * 1.5); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, Math.max(.4, r), 0, 7); cx.fill();
+  }
+})(0);
+
+/* ---------- pieces ---------- */
+function avatar(g){
+  const u = users[g.user_id];
+  return u && u.avatar ? `<div class="av" style="background-image:url('${u.avatar}')"></div>`
+    : `<div class="av" style="background-color:${esc(g.color || '#888')}">${esc((g.name || '?')[0].toUpperCase())}</div>`;
+}
+function fit(el, maxW, maxH, size, min){
+  for(let s = size; s >= min; s -= .4){ el.style.fontSize = `calc(var(--u)*${s})`; if(el.scrollWidth <= maxW() + 1 && el.scrollHeight <= maxH() + 1) return; }
+}
+const unit = () => Math.min(innerWidth / 100, innerHeight * .017778);
+function later(ms, f){ if(ms < -400) return false; timers.push(setTimeout(f, Math.max(0, ms))); return true; }
+
+// Accent colour from the poster, same idea as on the share card.
+async function tint(path){
+  document.documentElement.style.setProperty('--c', '#E8B446');
+  if(!path) return;
+  const img = new Image(); img.src = '/api/img/w185' + path;
+  try{ await img.decode(); }catch(e){ return; }
+  const c = document.createElement('canvas'); c.width = c.height = 40;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, 40, 40);
+  const d = x.getImageData(0, 0, 40, 40).data, bins = Array.from({ length:12 }, () => [0, 0, 0]);
+  for(let i = 0; i < d.length; i += 4){
+    const r = d[i] / 255, g = d[i+1] / 255, b = d[i+2] / 255, mx = Math.max(r, g, b), k = mx - Math.min(r, g, b);
+    if(k < .18 || mx < .25) continue;
+    let h = mx === r ? (g - b) / k : mx === g ? (b - r) / k + 2 : (r - g) / k + 4; h = (h * 60 + 360) % 360;
+    const q = bins[Math.floor(h / 30)], w = k * mx; q[0] += w; q[1] += Math.cos(h * Math.PI / 180) * w; q[2] += Math.sin(h * Math.PI / 180) * w;
+  }
+  const best = bins.reduce((a, b) => b[0] > a[0] ? b : a); if(best[0] < 8) return;
+  document.documentElement.style.setProperty('--c', `hsl(${Math.round((Math.atan2(best[2], best[1]) * 180 / Math.PI + 360) % 360)},80%,64%)`);
+}
+
+/* ---------- scenes ---------- */
+function scene(){
+  const key = live ? live.id + ':' + live.phase + ':' + live.phase_at : 'idle';
+  if(key !== shown){
+    shown = key;
+    timers.forEach(clearTimeout); timers = [];
+    stage.style.opacity = 1;
+    const dark = live && ['film', 'trailer'].includes(live.phase);
+    skyOn = !dark; sky.style.opacity = dark ? 0 : 1;
+    const bg = live && !dark && (live.movie.backdrop_path || live.movie.poster_path);
+    if(bg) $('back').style.backgroundImage = `url(${IMG}w1280${bg})`;
+    $('back').style.opacity = bg ? 1 : 0;
+    ({ einlass:foyer, trailer, film, pause, urteil:jury, enthuellung:reveal }[live && live.phase] || idle)();
+  }
+  if(live && live.phase === 'einlass') faces();
+  if(live && live.phase === 'urteil') seats();
+}
+function idle(){ document.documentElement.style.setProperty('--c', '#E8B446');
+  stage.innerHTML = '<div class="idle"><div class="an glow">Cine Louis</div><p>Gleich geht es los.</p></div>'; }
+
+function foyer(){
+  const m = live.movie;
+  stage.innerHTML = `<div class="foyer"><div class="poster" style="${m.poster_path ? `background-image:url(${IMG}w780${m.poster_path})` : ''}"></div>
+    <div class="right"><div><div class="an ti">${esc(m.title)}</div><div class="me">${[(m.release_date || '').slice(0, 4), m.runtime ? m.runtime + ' Min.' : '', esc(m.director || '')].filter(Boolean).join('  ·  ')}</div></div>
+    <div class="faces" id="faces"></div>
+    <div class="in"><div class="qr">${QR}</div><div><div class="an">Komm rein</div><p>Scannen oder die Filmbewerter-App öffnen<br>und auf „Einchecken“ tippen.</p></div></div></div></div>`;
+  const ti = stage.querySelector('.ti');
+  const go = () => fit(ti, () => ti.parentElement.clientWidth, () => unit() * 15.5, 7.6, 3);
+  go(); if(document.fonts) document.fonts.ready.then(go);
+}
+function faces(){
+  const box = $('faces'); if(!box) return;
+  live.guests.forEach(g => { if(box.querySelector(`[data-u="${CSS.escape(g.user_id)}"]`)) return;
+    box.insertAdjacentHTML('beforeend', `<div class="face" data-u="${esc(g.user_id)}">${avatar(g)}<span>${esc(g.name)}</span></div>`);
+    if(started) tone(420, 640, .25, .1); });
+}
+function trailer(){
+  const k = live.movie.trailer_key;
+  stage.innerHTML = k ? `<iframe class="trailer" src="https://www.youtube.com/embed/${encodeURIComponent(k)}?autoplay=1&playsinline=1&rel=0&controls=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>` : '';
+}
+// First start: countdown, then black. After a pause the picture just goes black again.
+function film(){
+  stage.innerHTML = '';
+  const at = live.phase_at - now();
+  if(live.film_starts > 1) return;
+  for(let i = COUNT; i > 0; i--) later(at + (COUNT - i) * 1000, () => {
+    stage.innerHTML = `<div class="count"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" stroke="#22252f"/><circle cx="50" cy="50" r="47" stroke="var(--c)" stroke-dasharray="295.3" stroke-dashoffset="${295.3 * (1 - i / COUNT)}"/></svg><div class="an glow n">${i}</div></div>`;
+    beat(i === 1);
+  });
+  later(at + COUNT * 1000, () => { stage.innerHTML = '<div class="center"><div class="an glow">Film ab</div></div>'; boom(); });
+  later(at + COUNT * 1000 + 2600, () => { stage.style.opacity = 0; });
+  timers.push(setTimeout(() => { stage.innerHTML = ''; stage.style.opacity = 1; }, Math.max(0, at + COUNT * 1000 + 3300)));
+}
+function pause(){
+  const tick = () => { const s = Math.max(0, Math.floor((now() - live.phase_at) / 1000));
+    const el = $('pt'); if(el) el.textContent = `seit ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  stage.innerHTML = '<div class="center"><div class="an glow">Pause</div><p id="pt"></p></div>'; tick();
+  const iv = setInterval(() => { if(!$('pt')) return clearInterval(iv); tick(); }, 1000);
+}
+function jury(){
+  stage.innerHTML = `<div class="jury ${live.guests.length > 6 ? 'many' : ''}"><h1 class="an glow">Das Urteil</h1><div class="film">Bewertet jetzt auf eurem Handy. Noch sieht niemand etwas.</div><div class="seats" id="seats"></div></div>`; boom();
+}
+function seats(){
+  const box = $('seats'); if(!box) return;
+  live.guests.forEach(g => {
+    let el = box.querySelector(`[data-u="${CSS.escape(g.user_id)}"]`);
+    if(!el){ box.insertAdjacentHTML('beforeend', `<div class="seat" data-u="${esc(g.user_id)}">${avatar(g)}<div class="nm">${esc(g.name)}</div><div class="st">überlegt noch</div></div>`); el = box.lastElementChild; }
+    if(g.done && !el.classList.contains('done')){ el.classList.add('done'); el.querySelector('.st').textContent = 'fertig'; tone(300, 520, .3, .14); }
+  });
+}
+function reveal(){
+  const list = live.guests.filter(g => g.rating != null).sort((a, b) => a.rating - b.rating);
+  const at = live.phase_at - now(), end = at + LEAD + list.length * STEP;
+  stage.innerHTML = `<div class="jury ${list.length > 6 ? 'many' : ''}"><div id="head"><h1 class="an glow">Das Urteil</h1><div class="film">${esc(live.movie.title)}</div></div>
+    <div class="seats">${list.map(g => `<div class="seat" data-u="${esc(g.user_id)}">${avatar(g)}<div class="nm">${esc(g.name)}</div><div class="an">?</div></div>`).join('')}</div></div>`;
+  const cards = [...stage.querySelectorAll('.seat')];
+  const open = (el, g) => { el.classList.add('open'); const n = el.querySelector('.an'); n.textContent = fmt(g.rating); n.classList.add('glow'); };
+  list.forEach((g, i) => { if(!later(at + LEAD + i * STEP, () => { open(cards[i], g); boom(); })) open(cards[i], g); });
+  later(end - 200, () => riser(HOLD / 1000));
+  const last = quiet => {
+    stage.querySelector('.jury').classList.add('small');
+    $('head').innerHTML = `<div class="final"><div class="an big glow" id="avg">0,0</div><div class="tx"><div class="an">${esc(live.movie.title)}</div>
+      <p>${live.rank ? `Platz ${live.rank} von ${live.ranked} in eurer Crew-Rangliste` : 'Euer Schnitt von heute'}</p></div></div>`;
+    const el = $('avg'), t0 = performance.now();
+    if(!quiet) chord();
+    (function up(t){ const k = quiet ? 1 : Math.min(1, (t - t0) / 1300); el.textContent = fmt(live.average * (1 - Math.pow(1 - k, 3))); if(k < 1 && el.isConnected) requestAnimationFrame(up); })(t0);
+  };
+  if(!later(end + HOLD, () => last(false))) last(true);
+}
+
+/* ---------- connection ---------- */
+async function loadUsers(){ try{ (await (await fetch('/api/users')).json()).users.forEach(u => users[u.id] = u); }catch(e){} }
+let tinted = '';
+async function poll(){
+  try{
+    const t0 = Date.now(), d = await (await fetch('/api/kino', { cache:'no-store' })).json();
+    if(!('session' in d)) throw 0;
+    clockGap = d.now - (t0 + Date.now()) / 2;
+    $('net').style.display = 'none';
+    live = d.session;
+    if(live && live.guests.some(g => !users[g.user_id])) await loadUsers();
+    if(live && tinted !== live.movie.poster_path){ tinted = live.movie.poster_path; tint(tinted); }
+    if(!live) tinted = '';
+    scene();
+  }catch(e){ if(!live || live.phase !== 'film') $('net').style.display = 'block'; }
+  // During the film nobody looks at this page, so it asks less often.
+  setTimeout(poll, live && live.phase === 'film' ? 3000 : 1500);
+}
+async function awake(){ try{ await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(started && document.visibilityState === 'visible'){ awake(); if(ac) ac.resume(); } });
+$('go').onclick = () => {
+  started = true;
+  try{ ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); }catch(e){}
+  const r = document.documentElement; const f = r.requestFullscreen || r.webkitRequestFullscreen; try{ const p = f && f.call(r); if(p && p.catch) p.catch(() => {}); }catch(e){}
+  awake(); $('gate').remove(); boom(); poll();
+};
+</script>
+</body>
+</html>

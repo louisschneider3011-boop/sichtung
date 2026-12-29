@@ -223,11 +223,8 @@
   }
   @media(min-width:640px){ .modal{border-radius:18px;border-bottom:1px solid var(--line);} }
   @keyframes up{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
-  .modal-grip{width:36px;height:4px;background:var(--line);border-radius:3px;margin:10px auto 0;cursor:grab;}
   .modal-hero{width:100%;aspect-ratio:16/8;background:var(--surface-2) center/cover;position:relative;margin-top:6px;}
   .modal-hero .fade{position:absolute;inset:0;background:linear-gradient(180deg,transparent,var(--surface) 92%);}
-  .modal-close{position:absolute;top:10px;right:10px;background:rgba(7,7,11,.75);border:1px solid var(--line);color:var(--ink);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .1s ease;}
-  .modal-close:active{transform:scale(.9);}
   .play-trailer-btn{
     position:absolute;bottom:10px;left:10px;background:rgba(7,7,11,.8);border:1px solid rgba(232,180,70,.5);color:var(--amber);
     padding:8px 13px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;transition:transform .1s ease;
@@ -568,8 +565,6 @@
   .dt .modal-hero{aspect-ratio:auto;height:250px;margin-top:-14px;clip-path:none;border-radius:20px 20px 0 0;overflow:hidden;}
   .dt .modal-hero .fade{background:linear-gradient(0deg,var(--bg) 2%,rgba(7,7,11,.5) 40%,rgba(7,7,11,.1));}
   .dt .modal-hero h2{position:absolute;left:20px;right:20px;bottom:14px;margin:0;font-family:'Anton';font-weight:400;font-size:30px;line-height:1.17;text-transform:uppercase;overflow-wrap:anywhere;}
-  .modal-grip{position:relative;z-index:3;}
-  .dt .modal-close{width:42px;height:42px;top:22px;right:12px;z-index:2;}
   .dt .play-trailer-btn{top:22px;left:14px;bottom:auto;min-height:40px;}
   .duo{display:flex;margin:4px 0 14px;border-top:3px solid var(--c);}
   .duo > div{flex:1;padding:14px 0 6px;}
@@ -587,7 +582,7 @@
 
   .quiz-q{font-family:'Anton';font-weight:400;font-size:29px;line-height:1.2;margin:4px 0 22px;}
   .quiz-film{font-size:14px;color:var(--muted);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .quiz-top{gap:14px;} .quiz-top .modal-close{width:42px;height:42px;flex-shrink:0;}
+  .quiz-top{gap:14px;}
   .opt{padding:17px 16px;font-size:16px;font-weight:600;border-color:transparent;}
   .result-score .num{font-size:96px;color:#fff;text-shadow:0 0 30px var(--c,var(--amber)),0 0 7px var(--c,var(--amber));}
   .saved{padding:30px 22px calc(24px + var(--sab));text-align:center;--c:var(--amber);}
@@ -615,6 +610,27 @@
   .nw-more{padding-left:76px;}
   .nw-who span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .bar-row .bname{width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* sheet frame: arrow and cross stay put while the content scrolls */
+  .sheet{position:relative;width:100%;max-width:540px;animation:up .28s var(--ease);will-change:transform;}
+  .modal{animation:none;padding-top:62px;overscroll-behavior:none;}
+  .sheet-btn{position:absolute;top:11px;z-index:5;width:44px;height:44px;border-radius:50%;border:none;background:rgba(38,41,54,.88);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .sheet-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
+  .sheet-btn:active{transform:scale(.93);}
+  #sheetClose{right:12px;} #sheetBack{left:12px;display:none;} #sheetBack.on{display:flex;}
+  .sheet-grip{position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.34);z-index:5;pointer-events:none;}
+  .dt .modal-hero{margin-top:-62px;}
+  .dt .play-trailer-btn{top:78px;left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;font-size:14px;}
+  .modal > .menu,.modal > .modal-content{padding-top:4px !important;} .modal > .saved,.modal > .profile-sheet,.modal > .ach-unlock{padding-top:0;}
+  .modal:has(> .quiz){padding-top:0;} .quiz{padding-top:11px;}
+  .quiz-top{min-height:44px;justify-content:center;padding:0 50px;margin-bottom:12px;}
+
+  /* Kinomodus */
+  #view-kino .top1{margin-top:-16px;margin-bottom:16px;}
+  .kn-big{display:block;width:100%;min-height:96px;margin-bottom:10px;padding:16px 20px;border:none;cursor:pointer;background:var(--amber);color:#14100a;text-align:left;clip-path:polygon(0 9%,100% 0,100% 91%,0 100%);}
+  .kn-big b{display:block;font-family:'Anton';font-weight:400;font-size:32px;line-height:1.2;} .kn-big span{font-family:'Inter';font-size:14px;font-weight:500;}
+  .kn-big:active{transform:scale(.98);} .kn-big + .kn-big{background:var(--surface-2);color:var(--ink);} #view-kino button:disabled{opacity:.55;}
+  .kn-note{font-size:16px;line-height:1.5;margin:0 0 14px;color:var(--ink);} .kn-note b{font-size:19px;}
 </style>
 </head>
 <body>
@@ -685,6 +701,8 @@
     <div id="mineBody"></div>
   </div>
 
+  <div class="view" id="view-kino"><div id="kinoBody"></div></div>
+
   <div class="view" id="view-vote"><div id="voteContent"></div></div>
 
   <div class="view" id="view-trophies">
@@ -705,7 +723,12 @@
 </main>
 
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
-  <div class="modal" id="modal"></div>
+  <div class="sheet" id="sheet">
+    <button class="sheet-btn" id="sheetBack" onclick="sheetBack()" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="sheet-grip"></span>
+    <button class="sheet-btn" id="sheetClose" onclick="closeModal()" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="modal" id="modal"></div>
+  </div>
 </div>
 
 <div class="onboard-bg" id="onboardBg">
@@ -877,8 +900,8 @@ function maybeShowVoteIntro(){
 }
 
 function showVoteIntro(){
+  enterSheet('showVoteIntro', showVoteIntro);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:23px;line-height:1.25;margin:0 0 4px;">🗳️ So funktioniert's</h3>
       <div class="sub" style="margin-bottom:16px;">Kurz erklärt, dann kann's losgehen.</div>
@@ -897,7 +920,6 @@ function showVoteIntro(){
       <button class="btn btn-primary" onclick="dismissVoteIntro()">Los geht's</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 function dismissVoteIntro(){
@@ -1033,8 +1055,8 @@ async function castVote(pollMovieId){
 }
 
 function openTrailer(key){
+  enterSheet('trailer', ()=>openTrailer(key));
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:16px;">
       <div style="position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;">
         <iframe src="https://www.youtube.com/embed/${encodeURIComponent(key)}?autoplay=1&playsinline=1"
@@ -1044,14 +1066,13 @@ function openTrailer(key){
       <button class="btn btn-secondary" style="margin-top:14px;" onclick="closeModal()">Schließen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 /* ---------- admin: create / edit / close the poll ---------- */
 function openPollAdmin(){
+  enterSheet('openPollAdmin', openPollAdmin);
   const p = currentPoll;
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 14px;">${p?'Abstimmung verwalten':'Neue Abstimmung'}</h3>
       <input id="pollTitle" type="text" maxlength="80" placeholder="Titel, z.B. \"Filmabend Samstag\""
@@ -1074,7 +1095,6 @@ function openPollAdmin(){
       <button class="btn-ghost" style="width:100%;" onclick="${p?'renderVote();closeModal()':'closeModal()'}">Abbrechen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 function readPollForm(){
@@ -1158,8 +1178,8 @@ async function removePollMovie(pollMovieId){
 let pollSearchTimer = null;
 
 function openAddMovieToPoll(){
+  enterSheet('openAddMovieToPoll', openAddMovieToPoll);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px;">Film vorschlagen</h3>
       <div class="sub" style="margin-bottom:12px;">Wird zur Abstimmung hinzugefügt.</div>
@@ -1169,7 +1189,6 @@ function openAddMovieToPoll(){
       <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="renderVote();closeModal()">Abbrechen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
   document.getElementById('pollSearchInput').addEventListener('input', e=>{
     clearTimeout(pollSearchTimer);
     const q = e.target.value.trim();
@@ -1406,8 +1425,8 @@ function openRecommendPicker(){
   const others = Object.values(usersMap).filter(u=>u.id!==me.id);
   if(!others.length){ toast('Niemand sonst in der Crew'); return; }
 
+  enterSheet('openRecommendPicker', openRecommendPicker);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px;">Film empfehlen</h3>
       <div class="sub" style="margin-bottom:14px;">${escapeHtml(m.title)} — wem?</div>
@@ -1421,10 +1440,9 @@ function openRecommendPicker(){
           </div>
           <div class="lb-score" style="font-size:16px;">›</div>
         </div>`).join('')}
-      <button class="btn btn-secondary" style="margin-top:12px;" onclick="renderDetail().then(()=>document.getElementById('modalBg').classList.add('active'))">Zurück</button>
+      <button class="btn btn-secondary" style="margin-top:12px;" onclick="sheetBack()">Zurück</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 async function sendRecommendation(toUserId){
@@ -1519,8 +1537,8 @@ const LIST_LABELS = {
 function openManualPosterPicker(){
   const m = currentMovie;
   if(!m) return;
+  enterSheet('openManualPosterPicker', openManualPosterPicker);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px;">Kinoplakat erstellen</h3>
       <div class="sub" style="margin-bottom:14px;">${escapeHtml(m.title)}</div>
@@ -1528,10 +1546,9 @@ function openManualPosterPicker(){
       <input id="manualPosterWhen" type="datetime-local"
         style="width:100%;padding:13px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:'Inter';font-size:14px;margin-bottom:14px;">
       <button class="btn btn-primary" onclick="createManualPoster()">Plakat erstellen</button>
-      <button class="btn-ghost" style="width:100%;" onclick="renderDetail().then(()=>document.getElementById('modalBg').classList.add('active'))">Abbrechen</button>
+      <button class="btn-ghost" style="width:100%;" onclick="sheetBack()">Abbrechen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 function createManualPoster(){
@@ -1780,9 +1797,9 @@ async function saveProfileFields(fields){
 }
 
 function openGenrePicker(){
+  enterSheet('openGenrePicker', openGenrePicker);
   const cur = (me.favorite_genres||'').split(',').map(g=>g.trim()).filter(Boolean);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px;">Lieblingsgenres</h3>
       <div class="sub" style="margin-bottom:14px;">Bis zu 3 auswählen — sie beeinflussen deine Vorschläge.</div>
@@ -1793,7 +1810,6 @@ function openGenrePicker(){
       <button class="btn-ghost" style="width:100%;" onclick="openProfile()">Abbrechen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 function toggleGenreOpt(el){
@@ -1814,8 +1830,8 @@ async function saveGenres(){
 }
 
 function openActorPicker(){
+  enterSheet('openActorPicker', openActorPicker);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px;">Lieblingsschauspieler</h3>
       <div class="sub" style="margin-bottom:14px;">Wird in deinem Profil angezeigt.</div>
@@ -1828,7 +1844,6 @@ function openActorPicker(){
       <button class="btn-ghost" style="width:100%;" onclick="openProfile()">Abbrechen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
   setTimeout(()=>{ const i=document.getElementById('actorInput'); if(i) i.focus(); }, 80);
 }
 
@@ -1847,6 +1862,7 @@ async function clearActor(){
 }
 
 function openNextPicker(){
+  enterSheet('openNextPicker', openNextPicker);
   // Watchlist first — that's where a "what's next" pick usually comes from —
   // then everything else the crew has in the library.
   const wl = (myLists.watchlist||[]).map(x=>({
@@ -1868,7 +1884,6 @@ function openNextPicker(){
     </div>`;
 
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px;">Als Nächstes schauen</h3>
       <div class="sub" style="margin-bottom:14px;">Sichtbar für deine Crew.</div>
@@ -1879,7 +1894,6 @@ function openNextPicker(){
       <button class="btn btn-secondary" style="margin-top:12px;" onclick="openProfile()">Zurück</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 async function setNextMovie(m){
@@ -1906,8 +1920,8 @@ async function setProfileColor(c){
 
 /* ---------- profile sheet ---------- */
 function openProfile(){
+  enterSheet('openProfile', openProfile);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="profile-sheet">
       ${avatarHtml(me.id, me.name, me.color, 72)}
       <h3>${escapeHtml(me.name)}</h3>
@@ -1922,7 +1936,6 @@ function openProfile(){
       <button class="btn btn-secondary" style="margin-top:14px;" onclick="openMenu()">Zurück</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 function pickAvatar(){ document.getElementById('avatarInput').click(); }
@@ -1968,12 +1981,12 @@ async function removeAvatar(){
 
 /* ---------- favorite movie ---------- */
 function openFavoritePicker(){
+  enterSheet('openFavoritePicker', openFavoritePicker);
   const films = allMovies
     .filter(m => (m.ratings||[]).some(r=>r.user_id===me.id))
     .sort((a,b)=> a.title.localeCompare(b.title));
 
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px;">Lieblingsfilm wählen</h3>
       <div class="sub" style="margin-bottom:14px;">Nur Filme, die du schon bewertet hast.</div>
@@ -1990,7 +2003,6 @@ function openFavoritePicker(){
       <button class="btn btn-secondary" style="margin-top:14px;" onclick="openProfile()">Zurück</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 async function setFavoriteMovie(tmdbId){
@@ -2444,7 +2456,6 @@ function achToastNext(){
       <button class="btn btn-primary" style="margin-top:20px;" onclick="achToastDismiss()">Nice!</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 function achToastDismiss(){ closeModal(); }
 
@@ -2525,12 +2536,12 @@ function renderTrophies(){
 }
 
 function openTrophyDetail(catId){
+  enterSheet('trophy', ()=>openTrophyDetail(catId));
   const cat = ACH_CATS.find(c=>c.id===catId);
   if(!cat) return;
   const val = computeStats(me.id)[cat.stat] || 0;
 
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:20px;">
       <h3 style="font-family:'Anton';font-weight:400;font-size:23px;line-height:1.25;margin:0 0 4px;">${cat.icon} ${escapeHtml(cat.t[cat.t.length-1])}</h3>
       <div class="sub" style="margin-bottom:18px;">Aktueller Stand: ${val}</div>
@@ -2549,7 +2560,6 @@ function openTrophyDetail(catId){
       <button class="btn btn-secondary" style="margin-top:16px;" onclick="closeModal()">Schließen</button>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 function rxBar(e){
@@ -2724,6 +2734,7 @@ function renderHighlights(){
 }
 
 function openMemberProfile(userId, all){
+  enterSheet('person:'+userId, ()=>openMemberProfile(userId, all));
   const u = crewStats().find(x=>x.id===userId);
   if(!u) return;
   const isMe = u.id===me.id;
@@ -2751,7 +2762,6 @@ function openMemberProfile(userId, all){
   const pct = isMe ? null : tasteMatch(me.id, u.id).pct;
 
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="modal-content" style="padding-top:22px;">
       <div class="menu-head">${avatarHtml(u.id, u.name, u.color, 60)}
         <div style="flex:1;min-width:0;"><b>${escapeHtml(u.name)}</b><span class="s">${plural(u.count,'Film','Filme')}${u.avg!==null?` · Schnitt ${fmt(u.avg)}`:''}</span></div>
@@ -2768,7 +2778,6 @@ function openMemberProfile(userId, all){
     </div>`;
   document.getElementById('modalBg').classList.add('active');
   document.getElementById('modal').scrollTop = 0;
-  attachSwipeToClose();
 }
 
 /* ---------- silent update check ----------
@@ -2985,12 +2994,11 @@ function escapeAttr(s){ return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot
    Drawn on a canvas at story proportions. Images go through /api/img so the
    canvas stays same-origin and toBlob() is allowed. */
 async function openShareCard(movie, rating, note, rewatchCount){
+  enterSheet('share', ()=>openShareCard(movie, rating, note, rewatchCount));
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="quiz">
       <div class="quiz-top">
         <span class="quiz-step">Bewertung teilen</span>
-        <button class="modal-close" style="position:static;" onclick="closeModal()">✕</button>
       </div>
       <div id="shareHolder" style="min-height:200px;display:flex;align-items:center;justify-content:center;">
         <div class="spinner"></div>
@@ -3148,13 +3156,12 @@ async function buildCinemaPoster(movieTitle, posterPath, whenRaw){
 }
 
 async function openCinemaPoster(info){
+  enterSheet('poster', ()=>openCinemaPoster(info));
   const title = info.title || 'Unbekannt';
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="quiz">
       <div class="quiz-top">
         <span class="quiz-step">Kinoplakat</span>
-        <button class="modal-close" style="position:static;" onclick="closeModal()">✕</button>
       </div>
       <div id="posterHolder" style="min-height:200px;display:flex;align-items:center;justify-content:center;">
         <div class="spinner"></div>
@@ -3426,42 +3433,106 @@ function showTrailer(key){
       <iframe src="https://www.youtube.com/embed/${key}?autoplay=1&playsinline=1&rel=0"
         allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
     </div>
-    <button class="modal-close" onclick="closeModal()" style="z-index:2;">✕</button>`;
+`;
 }
+
+/* ---------- sheet navigation ----------
+   Film -> person -> film ... Every sheet registers itself, so there is always
+   a way back to exactly where you were. Opening something that is already in
+   the trail returns to it instead of stacking it twice. */
+let trail = [];
+
+function sheetOpen(){ return document.getElementById('modalBg').classList.contains('active'); }
+
+function enterSheet(key, open){
+  const modal = document.getElementById('modal');
+  if(!sheetOpen()) trail = [];
+  const at = trail.findIndex(t=>t.key===key);
+  if(at >= 0){
+    trail = trail.slice(0, at+1);
+    trail[at].open = open;
+  } else {
+    if(trail.length) trail[trail.length-1].y = modal.scrollTop;
+    trail.push({ key, open, y:0 });
+  }
+  document.getElementById('sheetBack').classList.toggle('on', trail.length > 1);
+  armHistory();
+}
+
+function sheetBack(){
+  if(quiz && quiz.step > 0 && document.querySelector('#modal .quiz .progress')){ quizBack(); return; }
+  if(trail.length < 2){ closeModal(); return; }
+  trail.pop();
+  const t = trail[trail.length-1], y = t.y;
+  t.open();
+  document.getElementById('modal').scrollTop = y;
+}
+
+/* The system back gesture (edge swipe, Android back button) does the same as
+   the arrow. One spare history entry is kept while there is something to go
+   back from. */
+function armHistory(){ if(history.state !== 'fb') history.pushState('fb', ''); }
+window.addEventListener('popstate', ()=>{
+  if(!me) return;
+  if(sheetOpen()) sheetBack();
+  else if(!MAIN_TABS.includes(currentTab)) showTab(lastMainTab);
+  if(sheetOpen() || !MAIN_TABS.includes(currentTab)) armHistory();
+});
+
+/* Pull down anywhere on a sheet that is scrolled to its top: one step back.
+   Not while rating — a slip must not throw the answers away. */
+(function(){
+  const sheet = document.getElementById('sheet');
+  const modal = document.getElementById('modal');
+  let x0 = 0, y0 = 0, dy = 0, state = '';
+  sheet.addEventListener('touchstart', e=>{
+    state = (e.touches.length > 1 || modal.scrollTop > 0 || modal.querySelector('.quiz .progress')
+      || e.target.closest('input,textarea,.sheet-btn')) ? '' : 'maybe';
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = 0;
+  }, { passive:true });
+  sheet.addEventListener('touchmove', e=>{
+    if(!state) return;
+    const dx = e.touches[0].clientX - x0;
+    dy = e.touches[0].clientY - y0;
+    if(state === 'maybe'){
+      if(Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+      if(dy <= 0 || Math.abs(dx) > dy){ state = ''; return; }
+      state = 'drag';
+      sheet.style.transition = 'none';
+    }
+    if(e.cancelable) e.preventDefault();
+    sheet.style.transform = `translateY(${Math.max(0, dy)}px)`;
+  }, { passive:false });
+  const end = (e)=>{
+    if(state !== 'drag') return;
+    state = '';
+    sheet.style.transition = 'transform .2s ease-out';
+    if(e.type === 'touchend' && dy > 90){
+      sheet.style.transform = 'translateY(100%)';
+      setTimeout(()=>{ sheet.style.transition = 'none'; sheet.style.transform = ''; sheetBack(); }, 180);
+    } else sheet.style.transform = '';
+  };
+  sheet.addEventListener('touchend', end);
+  sheet.addEventListener('touchcancel', end);
+})();
 
 function closeModal(){
   if(document.querySelector('#modal .ach-unlock')) achQueue.shift();
   document.getElementById('modalBg').classList.remove('active');
   document.getElementById('modal').innerHTML = '';
+  document.getElementById('sheetBack').classList.remove('on');
+  trail = [];
+  quiz = null;
+  verdictMode = false;
   if(achQueue.length) setTimeout(()=>{
     if(!document.getElementById('modalBg').classList.contains('active')) achToastNext();
   }, 350);
 }
 
-/* swipe the modal down on the grip handle to dismiss — small iOS-native touch */
-function attachSwipeToClose(){
-  const grip = document.querySelector('.modal-grip');
-  const modal = document.getElementById('modal');
-  if(!grip || !modal) return;
-  let startY = 0, dragging = false;
-  grip.addEventListener('touchstart', e=>{ startY = e.touches[0].clientY; dragging = true; modal.style.transition='none'; }, {passive:true});
-  grip.addEventListener('touchmove', e=>{
-    if(!dragging) return;
-    const dy = e.touches[0].clientY - startY;
-    if(dy>0) modal.style.transform = `translateY(${dy}px)`;
-  }, {passive:true});
-  grip.addEventListener('touchend', e=>{
-    if(!dragging) return;
-    dragging = false;
-    modal.style.transition = '';
-    const dy = e.changedTouches[0].clientY - startY;
-    if(dy > 100){ closeModal(); }
-    modal.style.transform = '';
-  });
-}
 
 /* ---------- guided rating flow ---------- */
 function startQuiz(){
+  enterSheet('quiz', startQuiz);
   // Rating again starts from the last answers instead of from nothing.
   const old = myRating(movieById(currentMovie.tmdb_id));
   const { adjust, ...scores } = (old && old.scores) || {};
@@ -3481,7 +3552,6 @@ function renderQuiz(){
     <div class="quiz">
       <div class="quiz-top">
         <span class="quiz-film">${escapeHtml(currentMovie.title)}</span>
-        <button class="modal-close" style="position:static;" onclick="closeModal()" aria-label="Abbrechen">✕</button>
       </div>
       <div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div>
 
@@ -3518,7 +3588,6 @@ function renderQuizResult(){
     <div class="quiz">
       <div class="quiz-top">
         <span class="quiz-film">${escapeHtml(currentMovie.title)}</span>
-        <button class="modal-close" style="position:static;" onclick="closeModal()" aria-label="Abbrechen">✕</button>
       </div>
       <div class="progress"><div class="progress-fill" style="width:100%"></div></div>
 
@@ -3544,7 +3613,7 @@ function renderQuizResult(){
 
       <textarea id="quizNote" placeholder="Ein Satz zum Film (optional)">${escapeHtml(quiz.note)}</textarea>
 
-      <button class="btn btn-primary" id="saveBtn" onclick="saveQuiz()">Bewertung speichern</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveQuiz()">${verdictMode?'Urteil versiegeln':'Bewertung speichern'}</button>
       <button class="btn-ghost" style="width:100%;margin-top:4px;" onclick="quizBack()">← Letzte Frage ändern</button>
     </div>`;
 
@@ -3585,6 +3654,7 @@ function onAdjust(v){
 async function saveQuiz(){
   const btn = document.getElementById('saveBtn');
   if(btn.disabled) return;
+  if(verdictMode) return saveVerdict();
   btn.disabled = true; btn.textContent = 'Wird gespeichert …';
 
   quiz.note = document.getElementById('quizNote').value.trim();
@@ -3608,8 +3678,8 @@ async function saveQuiz(){
   }
 
   notify(`${me.name} hat bewertet`, `${movie.title} — ${fmt(rating)}`, { url:'/' });
-  quiz = null;
   await Promise.all([loadMovies(), loadSocial(), loadAchievements()]);
+  quiz = null;
 
   const fc = document.getElementById('feed-' + id);
   if(fc) fc.remove();
@@ -3621,10 +3691,11 @@ async function saveQuiz(){
 }
 
 function renderSaved(id, rating){
+  trail = trail.filter(t=>t.key!=='quiz');
+  enterSheet('saved', ()=>renderSaved(id, rating));
   const list = myRanking();
   const rank = list.findIndex(x=>x.m.tmdb_id===id) + 1;
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="saved" id="savedBox">
       <div class="num">${fmt(rating)}</div>
       <h3>${escapeHtml(currentMovie.title)}</h3>
@@ -3635,7 +3706,6 @@ function renderSaved(id, rating){
     </div>`;
   document.getElementById('modalBg').classList.add('active');
   document.getElementById('modal').scrollTop = 0;
-  attachSwipeToClose();
   tint(document.getElementById('savedBox'), currentMovie.poster_path);
 }
 
@@ -3685,7 +3755,7 @@ function renderStats(){
    sits behind the avatar and opens as a sub page with a back button.
    ============================================================ */
 const MAIN_TABS = ['neu','bewerten','meine'];
-const SUB_TITLES = { vote:'Filmabend', trophies:'Trophäen', stats:'Statistik' };
+const SUB_TITLES = { kino:'Kino', vote:'Filmabend', trophies:'Trophäen', stats:'Statistik' };
 
 let booted = false;
 let bootFailed = false;
@@ -3701,6 +3771,12 @@ async function enterApp(){
   paintMeAvatar();
   showTab('neu');
   await boot();
+  if(new URLSearchParams(location.search).has('kino')){
+    history.replaceState(null, '', '/');
+    localStorage.setItem(ONBOARD_KEY, '1'); // guests at the door get no tour
+    showTab('kino');
+    if(kino && !kinoGuest()) joinKino();
+  }
   if(!localStorage.getItem(ONBOARD_KEY)) maybeShowOnboarding();
   checkAchievements();
   // Not awaited: on some devices the worker never reports ready, and the
@@ -3711,7 +3787,7 @@ async function enterApp(){
 async function boot(){
   bootFailed = false;
   const [ok] = await Promise.all([
-    loadMovies(), loadUsers(), loadSocial(), loadAchievements(), loadLists(), loadRecos(), loadPoll()
+    loadMovies(), loadUsers(), loadSocial(), loadAchievements(), loadLists(), loadRecos(), loadPoll(), kinoFetch()
   ]);
   booted = ok;
   bootFailed = !ok;
@@ -3725,7 +3801,7 @@ function showTab(name){
   const again = name === currentTab && booted;
   currentTab = name;
   const isMain = MAIN_TABS.includes(name);
-  if(isMain) lastMainTab = name;
+  if(isMain) lastMainTab = name; else armHistory();
 
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+name));
@@ -3745,6 +3821,7 @@ function refreshView(){
   if(currentTab==='neu') renderNews();
   if(currentTab==='bewerten') renderRateTab();
   if(currentTab==='meine') renderMine();
+  if(currentTab==='kino'){ renderKino(); kinoWatch(); }
   if(currentTab==='vote') renderVote();
   if(currentTab==='trophies') renderTrophies();
   if(currentTab==='stats') renderStats();
@@ -3770,7 +3847,7 @@ document.addEventListener('visibilitychange', async ()=>{
   if(document.visibilityState !== 'visible' || !me || !booted) return;
   if(Date.now() - lastRefresh < 60*1000) return;
   lastRefresh = Date.now();
-  await Promise.all([loadMovies(), loadUsers(), loadSocial(), loadRecos(), loadPoll()]);
+  await Promise.all([loadMovies(), loadUsers(), loadSocial(), loadRecos(), loadPoll(), kinoFetch()]);
   const typing = ['INPUT','TEXTAREA'].includes((document.activeElement||{}).tagName);
   if(!typing) refreshView();
 });
@@ -3837,6 +3914,11 @@ function renderNews(){
 /* Only things waiting for this person show up here. */
 function renderBanners(){
   const out = [];
+  if(kino){
+    const g = kinoGuest();
+    out.push(`<button class="note-bar" onclick="openKino()"><div><b>Kino: ${escapeHtml(kino.movie.title)}</b>
+      <span>${!g ? 'Jetzt einchecken' : kino.phase==='urteil' && !g.done ? 'Dein Urteil fehlt noch' : me.is_admin ? 'Zur Steuerung' : 'Du bist dabei'}</span></div><i>›</i></button>`);
+  }
   if(currentPoll){
     const cap = currentPoll.votes_per_person || 1;
     const used = currentPoll.movies.filter(m=>m.votes.some(v=>v.user_id===me.id)).length;
@@ -4165,16 +4247,185 @@ function renderBlurays(){
     block('Will ich kaufen', wish, 'Noch keine Wünsche. Öffne einen Film, tippe auf „Mehr“ und dann auf „Will ich kaufen“.');
 }
 
+/* ============================================================
+   Kinomodus. The host steers the evening from here, /leinwand shows it on
+   the projector, everyone else checks in and gives a secret verdict.
+   ============================================================ */
+let kino = null;          // running session, null when nothing is on
+let kinoTimer = null;
+let verdictMode = false;  // the rating questions go to the screening, not straight to the ranking
+let kinoSeenPhase = '';
+
+async function kinoFetch(){
+  try{
+    const d = await (await fetch('/api/kino?user_id=' + encodeURIComponent(me.id), { cache:'no-store' })).json();
+    if('session' in d) setKino(d.session);
+  }catch(e){}
+}
+function setKino(s){
+  const before = JSON.stringify(kino);
+  kino = s;
+  const phase = s ? s.id + s.phase : '';
+  // The reveal has just turned the verdicts into ratings.
+  if(s && s.phase==='enthuellung' && phase !== kinoSeenPhase && booted) loadMovies().then(refreshView);
+  kinoSeenPhase = phase;
+  if(before === JSON.stringify(s)) return;
+  if(currentTab==='kino') renderKino();
+  if(currentTab==='neu' && booted) renderBanners();
+}
+async function kinoPost(body){
+  try{
+    const d = await (await fetch('/api/kino', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ user_id: me.id, ...body }) })).json();
+    if(d.error){ toast(d.error); return false; }
+    setKino(d.session);
+    return true;
+  }catch(e){ toast('Keine Verbindung. Tipp nochmal.'); return false; }
+}
+// Only asks while the page is open and visible.
+function kinoWatch(){
+  clearTimeout(kinoTimer);
+  if(currentTab!=='kino') return;
+  kinoTimer = setTimeout(async ()=>{ if(document.visibilityState==='visible') await kinoFetch(); kinoWatch(); }, kino ? 2500 : 6000);
+}
+
+function kinoGuest(){ return kino && kino.guests.find(g=>g.user_id===me.id); }
+function openKino(){ closeModal(); showTab('kino'); kinoFetch(); }
+
+async function startKino(id){
+  if(!me.is_admin) return;
+  if(kino && !confirm('Es läuft schon ein Film. Neu starten?')) return;
+  const m = movieById(id) || films[id] || {};
+  const full = await loadFullDetail(id); // brings trailer, runtime and director along
+  const { ratings, dimensions, ...movie } = { ...m, ...(full||{}) };
+  if(await kinoPost({ action:'start', movie })) openKino();
+}
+function randomKino(){
+  const own = (myLists.bluray_owned||[]).map(listFilm);
+  if(own.length) openFilm(reg(own[Math.floor(Math.random()*own.length)]));
+}
+async function kinoPhase(phase){
+  document.querySelectorAll('#view-kino button').forEach(b=>b.disabled = true);
+  if(!await kinoPost({ action:'phase', phase })) renderKino();
+}
+async function endKino(ask){
+  if(ask && !confirm('Kino wirklich beenden?')) return;
+  await kinoPost({ action:'end' });
+}
+async function joinKino(){ if(await kinoPost({ action:'join' })) toast('Du bist drin'); }
+
+function startVerdict(){
+  currentMovie = { ...kino.movie };
+  verdictMode = true;
+  startQuiz();
+  document.getElementById('modalBg').classList.add('active');
+}
+async function saveVerdict(){
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  const ok = await kinoPost({ action:'verdict', rating: computeScore(quiz.scores, quiz.adjust),
+    note: document.getElementById('quizNote').value.trim(), scores:{ ...quiz.scores, adjust:quiz.adjust } });
+  if(!ok){ btn.disabled = false; return; }
+  closeModal();
+  if(kino.phase==='urteil') toast('Dein Urteil ist versiegelt');
+}
+
+function renderKino(){
+  const box = document.getElementById('kinoBody');
+  if(!kino){ box.innerHTML = me.is_admin ? kinoPickHtml() : '<div class="empty">Gerade läuft kein Film. Sobald Louis das Kino startet, kannst du hier einchecken.</div>'; return; }
+  const m = kino.movie, p = kino.phase, host = me.is_admin, guest = kinoGuest();
+  const done = kino.guests.filter(g=>g.done).length, all = kino.guests.length;
+  const big = (label, action, sub)=>`<button class="kn-big" onclick="${action}"><b>${label}</b>${sub?`<span>${sub}</span>`:''}</button>`;
+  const small = (label, action)=>`<button onclick="${action}">${label}</button>`;
+  const status = { einlass:'Einlass', trailer:'Trailer läuft', film:'Film läuft', pause:'Pause', urteil:'Das Urteil', enthuellung:'Die Noten sind da' }[p];
+
+  let main = '', side = [];
+  if(!guest) main += big('Einchecken', 'joinKino()', 'Dann erscheinst du auf der Leinwand');
+  if(guest && p==='urteil') main += guest.done
+    ? `<p class="kn-note">Deine Note: <b>${fmt(guest.mine)}</b>. Die anderen sehen sie erst auf der Leinwand.</p>`
+    : big('Mein Urteil abgeben', 'startVerdict()', 'Bleibt geheim bis zur Enthüllung');
+  if(host){
+    const film = kino.film_starts ? 'Weiter' : 'Film ab';
+    if(p==='einlass'){ main += big('Film ab', "kinoPhase('film')", 'Countdown auf der Leinwand, dann wird sie schwarz'); if(m.trailer_key) side.push(small('Trailer zeigen', "kinoPhase('trailer')")); }
+    if(p==='trailer'){ main += big('Film ab', "kinoPhase('film')", 'Countdown auf der Leinwand, dann wird sie schwarz'); side.push(small('Trailer stoppen', "kinoPhase('einlass')")); }
+    if(p==='film'){ main += big('Zum Urteil', "kinoPhase('urteil')", m.runtime ? 'Kommt nach '+m.runtime+' Minuten von selbst' : 'Nach dem Abspann tippen'); side.push(small('Pause', "kinoPhase('pause')")); }
+    if(p==='pause'){ main += big(film, "kinoPhase('film')"); side.push(small('Zum Urteil', "kinoPhase('urteil')")); }
+    if(p==='urteil') main += done ? big('Noten enthüllen', "kinoPhase('enthuellung')", `${done} von ${all} fertig. Startet von selbst, wenn alle bewertet haben`) : `<p class="kn-note">Noch hat niemand bewertet.</p>`;
+    if(p==='enthuellung') main += big('Kino beenden', 'endKino()', 'Die Noten sind gespeichert');
+    if(p!=='enthuellung') side.push(small('Kino beenden', 'endKino(true)'));
+  } else if(guest){
+    if(p==='einlass' || p==='trailer') main += '<p class="kn-note">Du bist drin. Gleich geht es los.</p>';
+    if(p==='film') main += '<p class="kn-note">Handy weg, der Film läuft. Danach gibst du hier dein Urteil ab.</p>';
+    if(p==='pause') main += '<p class="kn-note">Kurze Pause.</p>';
+  }
+
+  // The phone must not give away what the screen is about to reveal.
+  const spoiler = p==='enthuellung' && !kinoRevealOver();
+  if(spoiler) setTimeout(()=>{ if(currentTab==='kino') renderKino(); }, 1500);
+  const people = [...kino.guests];
+  if(p==='enthuellung' && !spoiler) people.sort((a,b)=>(b.rating||0)-(a.rating||0));
+
+  box.innerHTML = `
+    <div class="top1" id="kinoTop" onclick="openFilm(${reg(m)})">
+      <div class="pic"${m.backdrop_path||m.poster_path?` style="background-image:url(${IMG_BIG+(m.backdrop_path||m.poster_path)})"`:''}></div>
+      <svg class="cutline" viewBox="0 0 100 34" preserveAspectRatio="none"><line x1="0" y1="34" x2="100" y2="0"/></svg>
+      <div class="tx"><div><span class="nr">${status.toUpperCase()}</span><div class="ti">${escapeHtml(m.title)}</div></div>
+        ${p==='enthuellung' && !spoiler && kino.average!=null?`<div class="big">${fmt(kino.average)}</div>`:''}</div></div>
+    ${spoiler?'<p class="kn-note">Schaut auf die Leinwand.</p>':''}
+    ${main}
+    ${side.length?`<div class="acts">${side.join('')}</div>`:''}
+    ${p==='enthuellung' && !spoiler && kino.rank?`<p class="kn-note">Platz ${kino.rank} von ${kino.ranked} in eurer Crew-Rangliste</p>`:''}
+    <div class="h2">Im Saal <small>${all}</small></div>
+    <div>${people.map(g=>`<div class="rt" onclick="openMemberProfile('${g.user_id}')">${avatarHtml(g.user_id, g.name, g.color, 34)}
+      <span class="fr-b"><span class="fr-t">${g.user_id===me.id?'Du':escapeHtml(g.name)}</span>
+      ${p==='urteil'?`<span class="fr-s">${g.done?'fertig':'überlegt noch'}</span>`:p==='enthuellung'&&!spoiler&&g.note?`<span class="fr-s">„${escapeHtml(g.note)}“</span>`:''}</span>
+      ${p==='enthuellung'&&!spoiler?(g.rating!=null?scoreHtml(g.rating):'<span class="sc none">–</span>'):''}</div>`).join('')}</div>
+    ${host?kinoScreenHint():''}`;
+  tint(document.getElementById('kinoTop'), m.poster_path);
+}
+/* Same rhythm as on the screen: lead-in, one guest after the other, average. */
+let revealSeen = {};
+function kinoRevealOver(){
+  const n = kino.guests.filter(g=>g.rating!=null).length;
+  const key = kino.id;
+  revealSeen[key] ||= Date.now();
+  return Date.now() - revealSeen[key] > 2500 + 3200 + n*2700 + 2600 + 3000;
+}
+
+function kinoScreenHint(){
+  return `<div class="h2">Leinwand</div><p class="hint">Öffne auf dem Gerät am Beamer diese Adresse und tippe dort einmal auf „Leinwand starten“.</p>
+    <div class="acts" style="margin-top:0;"><button onclick="copyScreenLink()">${escapeHtml(location.host)}/leinwand kopieren</button></div>`;
+}
+async function copyScreenLink(){
+  try{ await navigator.clipboard.writeText(location.origin + '/leinwand'); toast('Adresse kopiert'); }catch(e){ toast(location.host + '/leinwand'); }
+}
+
+function kinoPickHtml(){
+  const own = (myLists.bluray_owned||[]).map(listFilm);
+  const winner = currentPoll && [...currentPoll.movies].sort((a,b)=>b.vote_count-a.vote_count)[0];
+  const row = (m, sub)=>filmRow(m, { sub, right:`<button class="go quiet" onclick="event.stopPropagation();startKino(${reg(m)})">Zeigen</button>` });
+  return `<div class="h1">Was läuft heute?</div>
+    <p class="hint">Wähl einen Film, dann beginnt der Einlass. Gesteuert wird alles von hier.</p>
+    ${winner && winner.vote_count ? `<div class="h2">Vorn in eurer Abstimmung</div><div>${row(winner, plural(winner.vote_count,'Stimme','Stimmen'))}</div>` : ''}
+    <div class="h2">Dein Regal <small>${own.length||''}</small></div>
+    ${own.length>1?'<button class="btn btn-primary" style="margin:6px 0 8px;" onclick="randomKino()">Zufallsfilm ziehen</button>':''}
+    ${own.length ? `<div>${own.map(m=>row(m)).join('')}</div>`
+      : '<p class="hint">Noch leer. Such unten einen Film, tippe auf „Mehr“ und dann auf „Blu-ray da“.</p>'}
+    <button class="btn btn-secondary" onclick="showTab('bewerten')">Anderen Film suchen</button>
+    ${kinoScreenHint()}`;
+}
+
 /* ---------- avatar menu ---------- */
 function openMenu(){
+  enterSheet('openMenu', openMenu);
   const mine = myRanking();
   const trophies = allUnlockedAch.filter(u=>u.user_id===me.id).length;
   const row = (title, sub, action)=>`<button class="menu-row" onclick="${action}"><div><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div><i>›</i></button>`;
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="menu">
       <div class="menu-head">${avatarHtml(me.id, me.name, me.color, 60)}
         <div><b>${escapeHtml(me.name)}</b><span class="s">${plural(mine.length,'Film','Filme')} bewertet</span></div></div>
+      ${me.is_admin || kino ? row('Kino', kino ? 'Läuft: '+escapeHtml(kino.movie.title) : 'Film auf der Leinwand starten und steuern', 'openKino()') : ''}
       ${row('Filmabend', currentPoll ? 'Abstimmung läuft: '+escapeHtml(currentPoll.title) : 'Zusammen den nächsten Film wählen', 'closeModal();openVote()')}
       ${row('Trophäen', `${trophies} von ${ACHIEVEMENTS.length} freigeschaltet`, "closeModal();showTab('trophies')")}
       ${row('Statistik', 'Zahlen, Regisseure und Highlights der Crew', "closeModal();showTab('stats')")}
@@ -4185,16 +4436,14 @@ function openMenu(){
     </div>`;
   document.getElementById('modalBg').classList.add('active');
   document.getElementById('modal').scrollTop = 0;
-  attachSwipeToClose();
 }
 
 function openPushSheet(){
+  enterSheet('openPushSheet', openPushSheet);
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="menu">${pushBoxHtml()}
       <button class="btn btn-secondary" onclick="openMenu()">Zurück</button></div>`;
   document.getElementById('modalBg').classList.add('active');
-  attachSwipeToClose();
 }
 
 function openVote(){
@@ -4226,6 +4475,7 @@ async function loadCritics(imdbId){
 async function openMovie(m){
   if(!m) return;
   const id = m.tmdb_id;
+  enterSheet('film:'+id, ()=>openMovie(m));
   currentMovie = { ...m, ...(movieById(id)||{}) };
   moreOpen = false;
   renderDetail();
@@ -4276,11 +4526,9 @@ async function renderDetail(){
   const facts = [yearOf(full), full.runtime?`${full.runtime} Min.`:'', escapeHtml(full.genres||'')].filter(Boolean).join(' · ');
 
   document.getElementById('modal').innerHTML = `
-    <div class="modal-grip"></div>
     <div class="dt" id="detailRoot" data-id="${id}">
     <div class="modal-hero" id="heroBox" style="${hero?`background-image:url(${IMG_BIG+hero})`:''}">
       <div class="fade"></div>
-      <button class="modal-close" onclick="closeModal()" aria-label="Schließen">✕</button>
       ${full.trailer_key?`<button class="play-trailer-btn" onclick="showTrailer('${full.trailer_key}')"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Trailer</button>`:''}
       <h2>${escapeHtml(full.title)}</h2>
     </div>
@@ -4303,7 +4551,8 @@ async function renderDetail(){
       ${moreOpen?`<div class="acts">
         ${mine?listBtn('watchlist', onList('watchlist',id)?'Gemerkt':'Merken'):''}
         ${listBtn('bluray_owned','Blu-ray da')}${listBtn('bluray_wishlist','Will ich kaufen')}
-        <button onclick="openManualPosterPicker()">Kinoplakat</button></div>`:''}
+        <button onclick="openManualPosterPicker()">Kinoplakat</button></div>
+        ${me.is_admin?`<div class="acts"><button onclick="startKino(${id})">Im Kino zeigen</button></div>`:''}`:''}
 
       <div class="h2">${mine?'Die anderen':'So fand ihn die Crew'}</div>
       ${others.length?`<div>${others.map(r=>`
@@ -4318,7 +4567,6 @@ async function renderDetail(){
       ${providerBlock(full.providers)}
       ${criticHtml}
     </div></div>`;
-  attachSwipeToClose();
   tint(document.getElementById('detailRoot'), full.poster_path);
 }
 
