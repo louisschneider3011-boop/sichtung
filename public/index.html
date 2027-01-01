@@ -631,6 +631,18 @@
   .kn-big b{display:block;font-family:'Anton';font-weight:400;font-size:32px;line-height:1.2;} .kn-big span{font-family:'Inter';font-size:14px;font-weight:500;}
   .kn-big:active{transform:scale(.98);} .kn-big + .kn-big{background:var(--surface-2);color:var(--ink);} #view-kino button:disabled{opacity:.55;}
   .kn-note{font-size:16px;line-height:1.5;margin:0 0 14px;color:var(--ink);} .kn-note b{font-size:19px;}
+
+  /* story picture with editable texts */
+  #shareHolder{min-height:200px;display:flex;align-items:center;justify-content:center;}
+  .editing #shareHolder{position:sticky;top:0;z-index:2;height:36vh;min-height:0;margin:0 -20px 12px;background:var(--bg);}
+  .editing .share-preview{height:100%;object-fit:cover;object-position:50% 90%;border:none;border-radius:0;margin:0;}
+  .card-field{display:block;margin-top:12px;} .card-field span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;}
+  .card-field input,.card-field textarea{width:100%;margin:0;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:'Inter';font-size:16px;text-align:left;}
+  .card-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;}
+  .card-chips button{min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:'Inter';font-size:13px;font-weight:600;cursor:pointer;}
+  .card-chips button.on{border-color:var(--amber);color:var(--amber);} .card-chips .reset{background:none;color:var(--muted);}
+  .acts-label{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;}
+  #shareGo{margin-top:14px;} #shareGo:disabled{opacity:.6;}
 </style>
 </head>
 <body>
@@ -2993,47 +3005,127 @@ function escapeAttr(s){ return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot
 /* ---------- shareable rating card ----------
    Drawn on a canvas at story proportions. Images go through /api/img so the
    canvas stays same-origin and toBlob() is allowed. */
+// Every text on the card can be changed. Own labels are offered again next
+// time; the signature bottom right stays as it was last set.
+const CARD_TAGS = ['Frisch bewertet', 'Kinoabend', 'Heimkino', 'Nochmal gesehen'];
+const CARD_KEY = 'fb3000_card_texts';
+function cardStore(){ try{ return JSON.parse(localStorage.getItem(CARD_KEY)) || {}; }catch(e){ return {}; } }
+
+function cardDefaults(movie, note, rewatchCount){
+  const t = splitTitle(movie.title);
+  return {
+    tag: CARD_TAGS[0], head: t.head, sub: t.sub,
+    text: note ? `„${note}“` : '',
+    left: [ me ? me.name : '', rewatchCount > 0 ? `${rewatchCount+1}× geschaut` : '' ].filter(Boolean).join('  ·  '),
+    right: 'FILMBEWERTER3000'
+  };
+}
+
 async function openShareCard(movie, rating, note, rewatchCount){
   enterSheet('share', ()=>openShareCard(movie, rating, note, rewatchCount));
+  const std = cardDefaults(movie, note, rewatchCount||0);
+  const store = cardStore();
+  const texts = { ...std, ...(typeof store.right === 'string' ? { right: store.right } : {}) };
+  const field = (key, label, max, big)=>`<label class="card-field"><span>${label}</span>${big
+    ? `<textarea data-k="${key}" maxlength="${max}" rows="2"></textarea>`
+    : `<input data-k="${key}" type="text" maxlength="${max}" autocomplete="off">`}</label>`;
+
   document.getElementById('modal').innerHTML = `
-    <div class="quiz">
+    <div class="quiz" id="shareSheet">
       <div class="quiz-top">
-        <span class="quiz-step">Bewertung teilen</span>
+        <span class="quiz-step">Bild für die Story</span>
       </div>
-      <div id="shareHolder" style="min-height:200px;display:flex;align-items:center;justify-content:center;">
+      <div id="shareHolder">
         <div class="spinner"></div>
       </div>
+      <div id="cardEdit" hidden>
+        ${field('tag', 'Schild', 40)}
+        <div class="card-chips" id="cardChips"></div>
+        ${field('head', 'Titel', 80)}
+        ${field('sub', 'Zweite Zeile', 80)}
+        ${field('text', 'Dein Text', 180, true)}
+        ${field('left', 'Unten links', 40)}
+        ${field('right', 'Unten rechts', 30)}
+        <p class="hint" style="margin-top:10px;">Leere Felder erscheinen nicht auf dem Bild. Deine Bewertung in der App bleibt, wie sie ist.</p>
+      </div>
       <button class="btn btn-primary" id="shareGo" style="display:none;">Bild speichern / teilen</button>
-      <label class="btn btn-secondary" style="display:block;text-align:center;cursor:pointer;">Eigenes Kinofoto einsetzen
-        <input type="file" id="sharePhoto" accept="image/*" hidden></label>
-      <button class="btn-ghost" style="width:100%;" onclick="closeModal()">Abbrechen</button>
+      <div class="acts">
+        <button id="cardToggle">Texte ändern</button>
+        <label class="acts-label">Eigenes Foto<input type="file" id="sharePhoto" accept="image/*" hidden></label>
+      </div>
     </div>`;
   document.getElementById('modalBg').classList.add('active');
+  document.getElementById('modal').scrollTop = 0;
 
-  const render = async (photo)=>{
+  const sheet = document.getElementById('shareSheet');
+  const holder = document.getElementById('shareHolder');
+  const go = document.getElementById('shareGo');
+  const edit = document.getElementById('cardEdit');
+  const toggle = document.getElementById('cardToggle');
+  const chips = document.getElementById('cardChips');
+  const fields = [...edit.querySelectorAll('[data-k]')];
+  let photo = null, url = '', run = 0, timer = 0;
+
+  const render = async ()=>{
+    const mine = ++run;
+    go.disabled = true; // never share a picture that lags behind the text
     try{
-      const blob = await buildShareCard(movie, rating, note, rewatchCount||0, photo);
-      const holder = document.getElementById('shareHolder');
-      if(!holder) return; // modal closed meanwhile
-      const url = URL.createObjectURL(blob);
-      holder.innerHTML = `<img class="share-preview" src="${url}" alt="Vorschau">`;
-      const btn = document.getElementById('shareGo');
-      btn.style.display = 'block';
-      btn.onclick = ()=> doShare(blob, movie.title, url);
+      const blob = await buildShareCard(movie, rating, texts, photo);
+      if(mine !== run || !sheet.isConnected) return;
+      const old = url;
+      url = URL.createObjectURL(blob);
+      const img = holder.querySelector('img');
+      if(img) img.src = url;
+      else holder.innerHTML = `<img class="share-preview" src="${url}" alt="Vorschau">`;
+      if(old) setTimeout(()=>URL.revokeObjectURL(old), 1000);
+      go.style.display = 'block';
+      go.disabled = false;
+      go.onclick = ()=>{ remember(); doShare(blob, movie.title, url); };
     }catch(e){
-      const holder = document.getElementById('shareHolder');
-      if(holder) holder.innerHTML = '<div class="empty">Karte konnte nicht erstellt werden.</div>';
+      if(mine === run && sheet.isConnected) holder.innerHTML = '<div class="empty">Das Bild konnte nicht erstellt werden.</div>';
     }
+  };
+  const remember = ()=>{
+    const s = cardStore(), tag = texts.tag.trim();
+    const own = (s.tags||[]).filter(t=>t.toLowerCase() !== tag.toLowerCase());
+    if(tag && !CARD_TAGS.some(t=>t.toLowerCase() === tag.toLowerCase())) own.unshift(tag);
+    try{ localStorage.setItem(CARD_KEY, JSON.stringify({ tags: own.slice(0,4), right: texts.right })); }catch(e){}
+  };
+  const fill = ()=> fields.forEach(f=>{ f.value = texts[f.dataset.k]; });
+  const paintChips = ()=>{
+    chips.innerHTML = [...(store.tags||[]), ...CARD_TAGS].map(t=>
+      `<button type="button" class="${t.toLowerCase()===texts.tag.trim().toLowerCase()?'on':''}">${escapeHtml(t)}</button>`).join('')
+      + '<button type="button" class="reset">Alles zurücksetzen</button>';
+  };
+  chips.onclick = e=>{
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.classList.contains('reset')) Object.assign(texts, std); else texts.tag = b.textContent;
+    fill(); paintChips(); render();
+  };
+  fields.forEach(f=> f.oninput = ()=>{
+    texts[f.dataset.k] = f.value;
+    go.disabled = true;
+    if(f.dataset.k === 'tag') paintChips();
+    clearTimeout(timer);
+    timer = setTimeout(render, 250);
+  });
+  toggle.onclick = ()=>{
+    edit.hidden = !edit.hidden;
+    sheet.classList.toggle('editing', !edit.hidden);
+    toggle.textContent = edit.hidden ? 'Texte ändern' : 'Ganzes Bild';
+    document.getElementById('modal').scrollTop = 0;
   };
   document.getElementById('sharePhoto').onchange = async (e)=>{
     const file = e.target.files[0];
     if(!file) return;
     const src = URL.createObjectURL(file);
-    const photo = await loadImg(src);
+    const img = await loadImg(src);
     URL.revokeObjectURL(src);
-    if(photo) await render(photo);
+    if(img){ photo = img; await render(); }
   };
-  await render(null);
+  fill(); paintChips();
+  await render();
 }
 
 async function doShare(blob, title, fallbackUrl, filename){
@@ -3190,7 +3282,7 @@ function topBadges(n){
     .slice(0, n);
 }
 
-async function buildShareCard(movie, rating, note, rewatchCount, photo){
+async function buildShareCard(movie, rating, texts, photo){
   const W = 1080, H = 1920, PAD = 56, SLANT = 76;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -3213,21 +3305,22 @@ async function buildShareCard(movie, rating, note, rewatchCount, photo){
   const score = rating >= 10 ? '10' : rating.toFixed(1).replace('.', ',');
   ctx.font = anton(310);
   const scoreW = ctx.measureText(score).width;
-  const title = splitTitle(movie.title);
+  const clean = k => String(texts[k]||'').trim();
   const titleW = W - PAD*2 - scoreW - 44;
-  const head = fitLines(ctx, title.head, titleW, 104, 48, 3, anton);
-  const sub = title.sub ? fitLines(ctx, title.sub, titleW, 58, 34, 2, anton) : null;
-  ctx.font = 'italic 500 32px Inter, sans-serif';
-  let noteLines = note ? wrapText(ctx, '„' + note + '“', W - PAD*2) : [];
-  if(noteLines.length > 2){
-    noteLines = noteLines.slice(0,2);
-    while(noteLines[1] && ctx.measureText(noteLines[1] + ' …“').width > W - PAD*2)
-      noteLines[1] = noteLines[1].replace(/\s*\S+$/, '');
-    noteLines[1] += ' …“';
-  }
-  const headH = head.lines.length*head.size*1.16;
+  const fitted = (text, size, min, max, width)=> text ? fitLines(ctx, text.toUpperCase(), width, size, min, max, anton) : null;
+  const head = fitted(clean('head'), 104, 48, 3, titleW);
+  const sub = fitted(clean('sub'), 58, 34, 2, titleW);
+  const tag = fitted(clean('tag'), 32, 24, 2, titleW - 32);
+
+  const NOTE = 'italic 500 32px Inter, sans-serif';
+  const noteFit = clean('text') ? fitLines(ctx, clean('text'), W - PAD*2, 32, 32, 4, ()=>NOTE) : null;
+  const noteLines = noteFit ? noteFit.lines : [];
+
+  const headH = head ? head.lines.length*head.size*1.16 : 0;
   const subH = sub ? sub.lines.length*sub.size*1.22 + 6 : 0;
-  const blockH = Math.max(300, 74 + headH + subH + 44);
+  const tagRow = tag ? tag.size*1.25 : 0;
+  const tagH = tag ? tag.lines.length*tagRow + 10 : 0;
+  const blockH = Math.max(300, tagH + 24 + headH + subH + 44);
   const noteH = noteLines.length ? noteLines.length*44 + 26 : 0;
   const footY = 1800;
   const blockTop = footY - 58 - noteH - blockH;
@@ -3303,16 +3396,21 @@ async function buildShareCard(movie, rating, note, rewatchCount, photo){
   // Tag, title and subtitle, bottom-aligned with the score
   ctx.textAlign = 'left';
   let y = baseY - subH - headH;
-  ctx.font = anton(32);
-  const tag = 'FRISCH BEWERTET', tagW = ctx.measureText(tag).width + 32;
-  ctx.fillStyle = accent;
-  ctx.fillRect(PAD, y - 62, tagW, 50);
-  ctx.fillStyle = '#08080C';
-  ctx.fillText(tag, PAD + 16, y - 24);
+  if(tag){
+    ctx.font = anton(tag.size);
+    const tagW = Math.max(...tag.lines.map(l=>ctx.measureText(l).width)) + 32;
+    const top = y - 12 - tagH;
+    ctx.fillStyle = accent;
+    ctx.fillRect(PAD, top, tagW, tagH);
+    ctx.fillStyle = '#08080C';
+    tag.lines.forEach((ln,i)=> ctx.fillText(ln, PAD + 16, top + 5 + tagRow*(i+1) - tag.size*0.2));
+  }
 
-  ctx.font = anton(head.size);
-  ctx.fillStyle = '#fff';
-  head.lines.forEach((ln,i)=> ctx.fillText(ln, PAD, y + (i+1)*head.size*1.16));
+  if(head){
+    ctx.font = anton(head.size);
+    ctx.fillStyle = '#fff';
+    head.lines.forEach((ln,i)=> ctx.fillText(ln, PAD, y + (i+1)*head.size*1.16));
+  }
   y += headH;
   if(sub){
     ctx.font = anton(sub.size);
@@ -3321,7 +3419,7 @@ async function buildShareCard(movie, rating, note, rewatchCount, photo){
   }
 
   if(noteLines.length){
-    ctx.font = 'italic 500 32px Inter, sans-serif';
+    ctx.font = NOTE;
     ctx.fillStyle = '#E4E6EB';
     noteLines.forEach((ln,i)=> ctx.fillText(ln, PAD, baseY + 80 + i*44));
   }
@@ -3329,11 +3427,10 @@ async function buildShareCard(movie, rating, note, rewatchCount, photo){
   // Footer
   ctx.font = '500 25px Inter, sans-serif';
   ctx.fillStyle = '#A7ADBA';
-  const left = [ me ? me.name : '', rewatchCount > 0 ? `${rewatchCount+1}× geschaut` : '' ]
-    .filter(Boolean).join('  ·  ');
-  ctx.fillText(left, PAD, footY);
+  const half = (W - PAD*2 - 40) / 2;
+  ctx.fillText(clean('left'), PAD, footY, half);
   ctx.textAlign = 'right';
-  ctx.fillText('FILMBEWERTER3000', W-PAD, footY);
+  ctx.fillText(clean('right'), W-PAD, footY, half);
 
   return new Promise((resolve, reject)=>{
     canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
@@ -3349,17 +3446,28 @@ function splitTitle(title){
 
 // Largest font size at which the text fits the width in at most maxLines lines.
 function fitLines(ctx, text, maxWidth, size, minSize, maxLines, font){
-  for(let s = size; ; s -= 2){
+  const wrap = ()=> text.split('\n').flatMap(p=> p.trim() ? wrapText(ctx, p.trim(), maxWidth) : []);
+  const wide = l => ctx.measureText(l).width > maxWidth;
+  for(let s = size; s >= minSize; s -= 2){
     ctx.font = font(s);
-    const lines = wrapText(ctx, text, maxWidth);
-    const fits = lines.length <= maxLines && lines.every(l=> ctx.measureText(l).width <= maxWidth);
-    if(fits) return { size:s, lines };
-    if(s <= minSize){
-      const cut = lines.slice(0, maxLines);
-      if(lines.length > maxLines) cut[maxLines-1] += ' …';
-      return { size:s, lines:cut };
-    }
+    const lines = wrap();
+    if(lines.length <= maxLines && !lines.some(wide)) return { size:s, lines };
   }
+  // Does not fit even at the smallest size: break long words, then cut.
+  ctx.font = font(minSize);
+  const lines = wrap().flatMap(l=>{
+    const out = [];
+    let cur = '';
+    for(const ch of l){ if(cur && wide(cur + ch)){ out.push(cur); cur = ''; } cur += ch; }
+    return [...out, cur];
+  });
+  const cut = lines.slice(0, maxLines);
+  if(lines.length > maxLines){
+    let last = cut[maxLines-1];
+    while(last && wide(last + ' …')) last = last.replace(/\s*\S$/, '');
+    cut[maxLines-1] = last + ' …';
+  }
+  return { size:minSize, lines:cut };
 }
 
 // iOS Safari has no ctx.filter, so blur by scaling down in two steps and back up.
@@ -3486,7 +3594,7 @@ window.addEventListener('popstate', ()=>{
   const modal = document.getElementById('modal');
   let x0 = 0, y0 = 0, dy = 0, state = '';
   sheet.addEventListener('touchstart', e=>{
-    state = (e.touches.length > 1 || modal.scrollTop > 0 || modal.querySelector('.quiz .progress')
+    state = (e.touches.length > 1 || modal.scrollTop > 0 || modal.querySelector('.quiz .progress,.editing')
       || e.target.closest('input,textarea,.sheet-btn')) ? '' : 'maybe';
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = 0;
   }, { passive:true });
