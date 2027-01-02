@@ -188,7 +188,7 @@ function foyer(){
   stage.innerHTML = `<div class="foyer"><div class="poster" style="${m.poster_path ? `background-image:url(${IMG}w780${m.poster_path})` : ''}"></div>
     <div class="right"><div><div class="an ti">${esc(m.title)}</div><div class="me">${[(m.release_date || '').slice(0, 4), m.runtime ? m.runtime + ' Min.' : '', esc(m.director || '')].filter(Boolean).join('  ·  ')}</div></div>
     <div class="faces" id="faces"></div>
-    <div class="in"><div class="qr">${QR}</div><div><div class="an">Komm rein</div><p>Scannen oder die Filmbewerter-App öffnen<br>und auf „Einchecken“ tippen.</p></div></div></div></div>`;
+    <div class="in"><div class="qr">${QR}</div><div><div class="an">Komm rein</div><p>Scannen oder die Cine-Louis-App öffnen<br>und auf „Einchecken“ tippen.</p></div></div></div></div>`;
   const ti = stage.querySelector('.ti');
   const go = () => fit(ti, () => ti.parentElement.clientWidth, () => unit() * 15.5, 7.6, 3);
   go(); if(document.fonts) document.fonts.ready.then(go);

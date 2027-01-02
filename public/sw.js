@@ -1,4 +1,4 @@
-// Service worker for FILMBEWERTER3000.
+// Service worker for CINE LOUIS.
 // Its only job is push: iOS requires a registered service worker before
 // Safari will hand out a push subscription at all. Deliberately no offline
 // caching — the app is always online anyway and a stale cache would fight
@@ -17,11 +17,11 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch (e) {
-    data = { title: 'FILMBEWERTER3000', body: event.data ? event.data.text() : '' };
+    data = { title: 'CINE LOUIS', body: event.data ? event.data.text() : '' };
   }
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'FILMBEWERTER3000', {
+    self.registration.showNotification(data.title || 'CINE LOUIS', {
       body: data.body || '',
       icon: '/icon-192.png',
       badge: '/icon-192.png',

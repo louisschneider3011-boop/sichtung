@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Filmbewerter">
+<meta name="apple-mobile-web-app-title" content="Cine Louis">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
 <link rel="manifest" href="/manifest.json">
-<title>Filmbewerter3000</title>
+<title>Cine Louis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -650,7 +650,7 @@
 <div id="loginScreen" class="login-bg">
   <div class="login-card">
     <div class="bulb"></div>
-    <h1 class="display">FILMBEWERTER3000</h1>
+    <h1 class="display">CINE LOUIS</h1>
     <p>Filme bewerten mit deinen Leuten. Trag dich mit deinem Namen ein — alle sehen, was du vergibst.</p>
     <input id="nameInput" type="text" placeholder="Dein Name" maxlength="40" autocomplete="off" autocorrect="off">
     <button class="btn btn-primary" onclick="login()">Eintragen</button>
@@ -658,7 +658,7 @@
 </div>
 
 <header class="bar" id="topbar" style="display:none;">
-  <div class="brand"><h1 class="display">FILMBEWERTER3000</h1></div>
+  <div class="brand"><h1 class="display">CINE LOUIS</h1></div>
   <button class="bar-back" onclick="showTab(lastMainTab)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="barTitle"></span></button>
   <button class="me" onclick="openMenu()" aria-label="Profil und mehr"><span id="meAvatar"></span></button>
 </header>
@@ -1332,7 +1332,7 @@ function pushBoxHtml(){
     return `<div class="push-box">
       <div class="pb-t">🔔 Benachrichtigungen blockiert</div>
       <div class="pb-s">Du hast sie abgelehnt. Wieder einschalten geht in den iPhone-Einstellungen unter
-        <b>Mitteilungen → Filmbewerter</b>.</div>
+        <b>Mitteilungen → Cine Louis</b>.</div>
     </div>`;
   }
   if(pushEnabled){
@@ -1577,7 +1577,7 @@ function paintMeAvatar(){
 
 /* ---------- onboarding tour ----------
    Shown once per device, the first time anyone lands in the app after
-   this feature shipped — including people who've used FILMBEWERTER3000
+   this feature shipped — including people who've used CINE LOUIS
    for months, since the flag has simply never been set on their device
    yet. Bump ONBOARD_VERSION to re-trigger the tour for everyone again
    after a major redesign. Replayable any time from the profile sheet. */
@@ -3017,7 +3017,7 @@ function cardDefaults(movie, note, rewatchCount){
     tag: CARD_TAGS[0], head: t.head, sub: t.sub,
     text: note ? `„${note}“` : '',
     left: [ me ? me.name : '', rewatchCount > 0 ? `${rewatchCount+1}× geschaut` : '' ].filter(Boolean).join('  ·  '),
-    right: 'FILMBEWERTER3000'
+    right: 'CINE LOUIS'
   };
 }
 
@@ -3240,7 +3240,7 @@ async function buildCinemaPoster(movieTitle, posterPath, whenRaw){
 
   ctx.fillStyle = '#8B93A1';
   ctx.font = '700 20px Inter, sans-serif';
-  ctx.fillText('FILMBEWERTER3000', W/2, H-32);
+  ctx.fillText('CINE LOUIS', W/2, H-32);
 
   return new Promise((resolve,reject)=>{
     canvas.toBlob(b=> b?resolve(b):reject(new Error('toBlob failed')), 'image/png');
